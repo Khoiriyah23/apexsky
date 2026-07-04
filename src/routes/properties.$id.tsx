@@ -61,9 +61,11 @@ export const Route = createFileRoute("/properties/$id")({
 });
 
 function PropertyDetailPage() {
-  const { property, similar } = Route.useLoaderData();
-  const gallery = property.gallery && property.gallery.length ? property.gallery : [property.image];
-  const [active, setActive] = useState(gallery[0]);
+  const data = Route.useLoaderData() as ReturnType<typeof Route.options.loader>;
+  const property = data.property;
+  const similar = data.similar;
+  const gallery: string[] = property.gallery && property.gallery.length ? property.gallery : [property.image];
+  const [active, setActive] = useState<string>(gallery[0]);
   const d = property.details ?? {};
 
   async function share() {

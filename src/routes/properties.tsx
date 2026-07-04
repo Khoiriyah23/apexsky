@@ -1,18 +1,95 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ArrowUpRight, Bath, BedDouble, LayoutGrid, List, MapPin, Ruler } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import heroAbout from "@/assets/hero-about.jpg";
 import { PageHero } from "@/components/sections/PageHero";
 import { PropertyCard } from "@/components/property/PropertyCard";
-import { FEATURED_PROPERTIES } from "@/lib/data";
+import {
+  FEATURED_PROPERTIES,
+  type ListingType,
+  type PropertyCategory,
+  type PropertyStatus,
+} from "@/lib/data";
 import { ContactCTA } from "@/components/sections/ContactCTA";
+import { inquireUrl } from "@/lib/whatsapp";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/properties")({
   head: () => ({
-    meta: [{ title: "Properties — Apexsky Nigeria" }],
+    meta: [
+      { title: "Properties — Apexsky Nigeria" },
+      {
+        name: "description",
+        content:
+          "Browse residential, commercial, and land listings for sale and rent across Nigeria — curated by Apexsky.",
+      },
+    ],
   }),
   component: Properties,
 });
 
+type View = "grid" | "list";
+type CategoryFilter = "all" | PropertyCategory;
+type ListingFilter = "all" | ListingType;
+type LocationFilter = string;
+type PriceFilter = "all" | "under100" | "100to250" | "250to500" | "over500";
+
+const STATUS_LABEL: Record<PropertyStatus, string> = {
+  available: "Available",
+  under_construction: "Under construction",
+  sold: "Sold",
+  let: "Let",
+  reserved: "Reserved",
+};
+
+const STATUS_STYLES: Record<PropertyStatus, string> = {
+  available: "bg-status-available text-white",
+  under_construction: "bg-status-construction text-black/80",
+  sold: "bg-status-sold text-white",
+  let: "bg-status-let text-white",
+  reserved: "bg-status-reserved text-black/80",
+};
+
+function parsePriceMillions(price: string): number | null {
+  const match = price.replace(/,/g, "").match(/([\d.]+)/);
+  if (!match) return null;
+  const n = Number(match[1]);
+  if (Number.isNaN(n)) return null;
+  return n / 1_000_000;
+}
+
 function Properties() {
+  const [view, setView] = useState<View>("grid");
+  const [category, setCategory] = useState<CategoryFilter>("all");
+  const [listing, setListing] = useState<ListingFilter>("all");
+  const [location, setLocation] = useState<LocationFilter>("all");
+  const [price, setPrice] = useState<PriceFilter>("all");
+
+  const locations = useMemo(
+    () => Array.from(new Set(FEATURED_PROPERTIES.map((p) => p.location.split(",").pop()?.trim() ?? p.location))),
+    [],
+  );
+
+  const filtered = useMemo(
+    () =>
+      FEATURED_PROPERTIES.filter((p) => {
+        if (category !== "all" && p.category !== category) return false;
+        if (listing !== "all" && p.listingType !== listing) return false;
+        if (location !== "all" && !p.location.toLowerCase().includes(location.toLowerCase())) return false;
+        if (price !== "all") {
+          const m = parsePriceMillions(p.price);
+          if (m == null) return false;
+          if (price === "under100" && m >= 100) return false;
+          if (price === "100to250" && (m < 100 || m >= 250)) return false;
+          if (price === "250to500" && (m < 250 || m >= 500)) return false;
+          if (price === "over500" && m < 500) return false;
+        }
+        return true;
+      }),
+    [category, listing, location, price],
+  );
+
   return (
     <>
       <PageHero
@@ -20,16 +97,211 @@ function Properties() {
         image={heroAbout}
         breadcrumb={[{ label: "Home", to: "/" }, { label: "Properties" }]}
       />
-      <section className="py-20 md:py-28">
+
+      <section className="pt-10 pb-6 md:pt-14">
         <div className="container-page">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURED_PROPERTIES.map((p) => (
-              <PropertyCard key={p.id} property={p} />
-            ))}
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="text-sm text-muted-foreground">
+              Showing <span className="font-medium text-foreground">{filtered.length}</span> of{" "}
+              {FEATURED_PROPERTIES.length} results
+            </p>
+            <div className="inline-flex items-center gap-1 rounded-full border border-border p-1">
+              <button
+                type="button"
+                onClick={() => setView("grid")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition",
+                  view === "grid" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+                )}
+                aria-pressed={view === "grid"}
+              >
+                <LayoutGrid className="size-3.5" /> Grid
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("list")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition",
+                  view === "list" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+                )}
+                aria-pressed={view === "list"}
+              >
+                <List className="size-3.5" /> List
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
+            <SelectField
+              label="Location"
+              value={location}
+              onChange={setLocation}
+              options={[["all", "All locations"], ...locations.map((l) => [l, l] as [string, string])]}
+            />
+            <SelectField
+              label="Type"
+              value={listing}
+              onChange={(v) => setListing(v as ListingFilter)}
+              options={[
+                ["all", "For sale or rent"],
+                ["sale", "For sale"],
+                ["rent", "For rent"],
+              ]}
+            />
+            <SelectField
+              label="Category"
+              value={category}
+              onChange={(v) => setCategory(v as CategoryFilter)}
+              options={[
+                ["all", "All categories"],
+                ["residential", "Residential"],
+                ["commercial", "Commercial"],
+                ["land", "Land"],
+              ]}
+            />
+            <SelectField
+              label="Price range"
+              value={price}
+              onChange={(v) => setPrice(v as PriceFilter)}
+              options={[
+                ["all", "Any price"],
+                ["under100", "Under ₦100M"],
+                ["100to250", "₦100M – ₦250M"],
+                ["250to500", "₦250M – ₦500M"],
+                ["over500", "Over ₦500M"],
+              ]}
+            />
           </div>
         </div>
       </section>
+
+      <section className="pb-20 md:pb-28">
+        <div className="container-page">
+          {filtered.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border p-16 text-center text-muted-foreground">
+              No properties match those filters. Try widening the search.
+            </div>
+          ) : view === "grid" ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((p) => <PropertyCard key={p.id} property={p} />)}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              {filtered.map((p) => (
+                <article
+                  key={p.id}
+                  className="grid gap-5 overflow-hidden rounded-2xl border border-border bg-card p-4 sm:grid-cols-[minmax(0,240px)_1fr] sm:p-5"
+                >
+                  <Link
+                    to="/properties/$id"
+                    params={{ id: p.id }}
+                    className="overflow-hidden rounded-xl"
+                  >
+                    <img
+                      src={p.image}
+                      alt={p.title}
+                      loading="lazy"
+                      className="aspect-[4/3] w-full object-cover transition-transform hover:scale-105"
+                    />
+                  </Link>
+                  <div className="flex flex-col justify-between gap-4">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-1 text-xs font-medium",
+                            STATUS_STYLES[p.status],
+                          )}
+                        >
+                          {STATUS_LABEL[p.status]}
+                        </span>
+                        <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium capitalize">
+                          For {p.listingType} · {p.category}
+                        </span>
+                      </div>
+                      <Link
+                        to="/properties/$id"
+                        params={{ id: p.id }}
+                        className="mt-3 block font-display text-xl font-semibold hover:underline"
+                      >
+                        {p.title}
+                      </Link>
+                      <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                        <MapPin className="size-3.5" /> {p.location}
+                      </p>
+                      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                        {p.beds != null && p.beds > 0 && (
+                          <span className="inline-flex items-center gap-1"><BedDouble className="size-3.5" /> {p.beds} bd</span>
+                        )}
+                        {p.baths != null && p.baths > 0 && (
+                          <span className="inline-flex items-center gap-1"><Bath className="size-3.5" /> {p.baths} ba</span>
+                        )}
+                        {p.sizeSqm != null && (
+                          <span className="inline-flex items-center gap-1"><Ruler className="size-3.5" /> {p.sizeSqm} sqm</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border pt-4">
+                      <div>
+                        <div className="text-xs text-muted-foreground">Price</div>
+                        <div className="font-display text-xl font-semibold">{p.price}</div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          to="/properties/$id"
+                          params={{ id: p.id }}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-foreground px-3.5 py-2 text-xs font-medium hover:bg-foreground hover:text-background"
+                        >
+                          View details
+                        </Link>
+                        <a
+                          href={inquireUrl(p.title, p.id)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-whatsapp px-3.5 py-2 text-xs font-medium text-whatsapp-foreground hover:opacity-90"
+                        >
+                          Inquire <ArrowUpRight className="size-3.5" />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
       <ContactCTA />
     </>
+  );
+}
+
+function SelectField({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: [string, string][];
+}) {
+  return (
+    <label className="grid gap-1.5">
+      <span className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+        {label}
+      </span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="rounded-xl border border-input bg-background px-3 py-2.5 text-sm outline-none transition focus:border-foreground"
+      >
+        {options.map(([v, l]) => (
+          <option key={v} value={v}>{l}</option>
+        ))}
+      </select>
+    </label>
   );
 }

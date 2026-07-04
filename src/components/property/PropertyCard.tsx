@@ -1,4 +1,5 @@
 import { ArrowUpRight, Bath, BedDouble, MapPin, Ruler } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import type { Property, PropertyStatus } from "@/lib/data";
 import { inquireUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";

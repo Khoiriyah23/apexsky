@@ -47,7 +47,13 @@ export function PropertyCard({ property }: { property: Property }) {
 
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div>
-          <h3 className="font-display text-lg font-semibold leading-tight">{property.title}</h3>
+          <Link
+            to="/properties/$id"
+            params={{ id: property.id }}
+            className="font-display text-lg font-semibold leading-tight hover:underline"
+          >
+            {property.title}
+          </Link>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
             <MapPin className="size-3.5" /> {property.location}
           </p>

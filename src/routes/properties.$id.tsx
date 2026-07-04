@@ -1,7 +1,7 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Bath, BedDouble, ChevronRight, MapPin, Ruler, Share2 } from "lucide-react";
 import { useState } from "react";
-import { getPropertyById, getSimilarProperties, type PropertyStatus } from "@/lib/data";
+import { getPropertyById, getSimilarProperties, type Property, type PropertyStatus } from "@/lib/data";
 import { inquireUrl } from "@/lib/whatsapp";
 import { PropertyInquiryForm } from "@/components/property/PropertyInquiryForm";
 import { PropertyCard } from "@/components/property/PropertyCard";
@@ -61,7 +61,7 @@ export const Route = createFileRoute("/properties/$id")({
 });
 
 function PropertyDetailPage() {
-  const data = Route.useLoaderData() as ReturnType<typeof Route.options.loader>;
+  const data = Route.useLoaderData() as { property: Property; similar: Property[] };
   const property = data.property;
   const similar = data.similar;
   const gallery: string[] = property.gallery && property.gallery.length ? property.gallery : [property.image];

@@ -115,6 +115,14 @@ export const FEATURED_PROPERTIES: Property[] = [
       balcony_count: 0,
       parking_info: "40-bay secured parking",
     },
+    amenities: [
+      "Dedicated backup power",
+      "Fitted ground-floor lobby",
+      "40-bay secured parking",
+      "High-speed lifts",
+      "CCTV & 24/7 security",
+      "Flexible floor plates",
+    ],
   },
   {
     id: "p3",

@@ -23,6 +23,7 @@ export interface PropertyDetails {
   bathrooms?: number;
   balcony_count?: number;
   parking_info?: string;
+  land_size?: string;
 }
 
 export interface Property {
@@ -36,6 +37,7 @@ export interface Property {
   image: string;
   gallery?: string[];
   description?: string;
+  amenities?: string[];
   beds?: number;
   baths?: number;
   sizeSqm?: number;
@@ -81,6 +83,14 @@ export const FEATURED_PROPERTIES: Property[] = [
       balcony_count: 3,
       parking_info: "4-car covered garage",
     },
+    amenities: [
+      "Rooftop terrace",
+      "Private landscaped garden",
+      "Inverter-backed solar",
+      "Smart-home wiring",
+      "24/7 estate security",
+      "Fibre internet ready",
+    ],
   },
   {
     id: "p2",
@@ -105,6 +115,14 @@ export const FEATURED_PROPERTIES: Property[] = [
       balcony_count: 0,
       parking_info: "40-bay secured parking",
     },
+    amenities: [
+      "Dedicated backup power",
+      "Fitted ground-floor lobby",
+      "40-bay secured parking",
+      "High-speed lifts",
+      "CCTV & 24/7 security",
+      "Flexible floor plates",
+    ],
   },
   {
     id: "p3",
@@ -120,12 +138,17 @@ export const FEATURED_PROPERTIES: Property[] = [
       "A rare 1,000 sqm titled parcel with direct waterfront access along the Ibeju-Lekki corridor. Positioned inside a gated, master-planned enclave with paved access roads, drainage, and perimeter security. C of O in hand, survey plan available.",
     sizeSqm: 1000,
     details: {
-      built_up_area: "—",
       dimensions: "25 × 40 m",
-      carpet_area: "1,000 sqm (plot)",
-      built_year: "—",
-      parking_info: "On-plot per approved plan",
+      land_size: "1,000 sqm",
     },
+    amenities: [
+      "C of O title",
+      "Gated master-planned enclave",
+      "Paved access roads",
+      "Drainage in place",
+      "Perimeter security",
+      "Direct waterfront access",
+    ],
   },
   {
     id: "p4",
@@ -152,6 +175,14 @@ export const FEATURED_PROPERTIES: Property[] = [
       balcony_count: 2,
       parking_info: "2-car covered + guest bay",
     },
+    amenities: [
+      "Residents-only pool deck",
+      "Chef's kitchen",
+      "En-suite bedrooms",
+      "Staff quarters",
+      "Private entrance",
+      "Boutique gated development",
+    ],
   },
 ];
 
@@ -162,9 +193,17 @@ export function getPropertyById(id: string): Property | undefined {
 export function getSimilarProperties(id: string, take = 2): Property[] {
   const src = getPropertyById(id);
   if (!src) return [];
-  return FEATURED_PROPERTIES.filter(
-    (p) => p.id !== id && p.category === src.category,
-  ).slice(0, take);
+  const others = FEATURED_PROPERTIES.filter((p) => p.id !== id);
+  const sameCatAndLoc = others.filter(
+    (p) => p.category === src.category && p.location === src.location,
+  );
+  const sameCat = others.filter(
+    (p) => p.category === src.category && !sameCatAndLoc.includes(p),
+  );
+  const rest = others.filter(
+    (p) => !sameCatAndLoc.includes(p) && !sameCat.includes(p),
+  );
+  return [...sameCatAndLoc, ...sameCat, ...rest].slice(0, take);
 }
 
 export const TESTIMONIALS: Testimonial[] = [

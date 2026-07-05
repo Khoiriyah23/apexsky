@@ -82,16 +82,33 @@ function PropertyDetailPage() {
     }
   }
 
-  const detailRows: [string, string | number | undefined][] = [
-    ["Built Up Area", d.built_up_area],
-    ["Dimensions", d.dimensions],
-    ["Carpet Area", d.carpet_area],
-    ["Built Year", d.built_year],
-    ["Bedrooms", d.bedrooms],
-    ["Bathrooms", d.bathrooms],
-    ["Balcony", d.balcony_count],
-    ["Parking", d.parking_info],
-  ];
+  const detailRows: [string, string | number | undefined][] = (() => {
+    if (property.category === "residential") {
+      return [
+        ["Bedrooms", d.bedrooms],
+        ["Bathrooms", d.bathrooms],
+        ["Balcony", d.balcony_count],
+        ["Parking", d.parking_info],
+        ["Built Up Area", d.built_up_area],
+        ["Built Year", d.built_year],
+      ];
+    }
+    if (property.category === "commercial") {
+      return [
+        ["Built Up Area", d.built_up_area],
+        ["Dimensions", d.dimensions],
+        ["Carpet Area", d.carpet_area],
+        ["Built Year", d.built_year],
+        ["Parking", d.parking_info],
+        ["Bathrooms", d.bathrooms],
+      ];
+    }
+    // land
+    return [
+      ["Land Size", d.land_size ?? d.carpet_area],
+      ["Dimensions", d.dimensions],
+    ];
+  })().filter(([, v]) => v !== undefined && v !== "" && v !== "—") as [string, string | number][];
 
   return (
     <>
@@ -131,7 +148,7 @@ function PropertyDetailPage() {
               </div>
             )}
 
-            <div className="mt-10">
+            <div id="inquiry" className="mt-10 scroll-mt-28">
               <PropertyInquiryForm propertyId={property.id} propertyTitle={property.title} />
             </div>
           </div>
@@ -188,14 +205,22 @@ function PropertyDetailPage() {
             <div className="mt-6 rounded-2xl border border-border bg-muted/40 p-5">
               <div className="text-xs uppercase tracking-widest text-muted-foreground">Price</div>
               <div className="mt-1 font-display text-3xl font-semibold">{property.price}</div>
-              <a
-                href={inquireUrl(property.title, property.id)}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-whatsapp px-5 py-2.5 text-sm font-medium text-whatsapp-foreground transition-opacity hover:opacity-90"
-              >
-                Inquire on WhatsApp <ArrowUpRight className="size-4" />
-              </a>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <a
+                  href={inquireUrl(property.title, property.id)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-5 py-2.5 text-sm font-medium text-whatsapp-foreground transition-opacity hover:opacity-90"
+                >
+                  Inquire on WhatsApp <ArrowUpRight className="size-4" />
+                </a>
+                <a
+                  href="#inquiry"
+                  className="inline-flex items-center gap-2 rounded-full border border-foreground px-5 py-2.5 text-sm font-medium hover:bg-foreground hover:text-background"
+                >
+                  Send inquiry
+                </a>
+              </div>
             </div>
 
             {property.description && (
@@ -228,6 +253,23 @@ function PropertyDetailPage() {
                 ))}
               </dl>
             </div>
+
+            {property.amenities && property.amenities.length > 0 && (
+              <div className="mt-8">
+                <h2 className="font-display text-xl font-semibold">Amenities</h2>
+                <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {property.amenities.map((a) => (
+                    <li
+                      key={a}
+                      className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm"
+                    >
+                      <span className="size-1.5 rounded-full bg-brand" />
+                      {a}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
       </section>

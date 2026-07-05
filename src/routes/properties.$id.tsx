@@ -205,14 +205,22 @@ function PropertyDetailPage() {
             <div className="mt-6 rounded-2xl border border-border bg-muted/40 p-5">
               <div className="text-xs uppercase tracking-widest text-muted-foreground">Price</div>
               <div className="mt-1 font-display text-3xl font-semibold">{property.price}</div>
-              <a
-                href={inquireUrl(property.title, property.id)}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-whatsapp px-5 py-2.5 text-sm font-medium text-whatsapp-foreground transition-opacity hover:opacity-90"
-              >
-                Inquire on WhatsApp <ArrowUpRight className="size-4" />
-              </a>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <a
+                  href={inquireUrl(property.title, property.id)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-5 py-2.5 text-sm font-medium text-whatsapp-foreground transition-opacity hover:opacity-90"
+                >
+                  Inquire on WhatsApp <ArrowUpRight className="size-4" />
+                </a>
+                <a
+                  href="#inquiry"
+                  className="inline-flex items-center gap-2 rounded-full border border-foreground px-5 py-2.5 text-sm font-medium hover:bg-foreground hover:text-background"
+                >
+                  Send inquiry
+                </a>
+              </div>
             </div>
 
             {property.description && (

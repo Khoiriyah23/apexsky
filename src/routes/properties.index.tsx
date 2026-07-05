@@ -15,7 +15,7 @@ import { ContactCTA } from "@/components/sections/ContactCTA";
 import { inquireUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/properties")({
+export const Route = createFileRoute("/properties/")({
   head: () => ({
     meta: [
       { title: "Properties — Apexsky Nigeria" },

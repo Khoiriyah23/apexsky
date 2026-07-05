@@ -23,6 +23,7 @@ export interface PropertyDetails {
   bathrooms?: number;
   balcony_count?: number;
   parking_info?: string;
+  land_size?: string;
 }
 
 export interface Property {
@@ -36,6 +37,7 @@ export interface Property {
   image: string;
   gallery?: string[];
   description?: string;
+  amenities?: string[];
   beds?: number;
   baths?: number;
   sizeSqm?: number;

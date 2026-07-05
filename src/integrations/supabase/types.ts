@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      blog_comments: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          post_slug: string
+          post_title: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          post_slug: string
+          post_title: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          post_slug?: string
+          post_title?: string
+        }
+        Relationships: []
+      }
       property_inquiries: {
         Row: {
           created_at: string

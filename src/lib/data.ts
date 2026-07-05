@@ -193,9 +193,17 @@ export function getPropertyById(id: string): Property | undefined {
 export function getSimilarProperties(id: string, take = 2): Property[] {
   const src = getPropertyById(id);
   if (!src) return [];
-  return FEATURED_PROPERTIES.filter(
-    (p) => p.id !== id && p.category === src.category,
-  ).slice(0, take);
+  const others = FEATURED_PROPERTIES.filter((p) => p.id !== id);
+  const sameCatAndLoc = others.filter(
+    (p) => p.category === src.category && p.location === src.location,
+  );
+  const sameCat = others.filter(
+    (p) => p.category === src.category && !sameCatAndLoc.includes(p),
+  );
+  const rest = others.filter(
+    (p) => !sameCatAndLoc.includes(p) && !sameCat.includes(p),
+  );
+  return [...sameCatAndLoc, ...sameCat, ...rest].slice(0, take);
 }
 
 export const TESTIMONIALS: Testimonial[] = [

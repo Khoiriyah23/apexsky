@@ -82,16 +82,33 @@ function PropertyDetailPage() {
     }
   }
 
-  const detailRows: [string, string | number | undefined][] = [
-    ["Built Up Area", d.built_up_area],
-    ["Dimensions", d.dimensions],
-    ["Carpet Area", d.carpet_area],
-    ["Built Year", d.built_year],
-    ["Bedrooms", d.bedrooms],
-    ["Bathrooms", d.bathrooms],
-    ["Balcony", d.balcony_count],
-    ["Parking", d.parking_info],
-  ];
+  const detailRows: [string, string | number | undefined][] = (() => {
+    if (property.category === "residential") {
+      return [
+        ["Bedrooms", d.bedrooms],
+        ["Bathrooms", d.bathrooms],
+        ["Balcony", d.balcony_count],
+        ["Parking", d.parking_info],
+        ["Built Up Area", d.built_up_area],
+        ["Built Year", d.built_year],
+      ];
+    }
+    if (property.category === "commercial") {
+      return [
+        ["Built Up Area", d.built_up_area],
+        ["Dimensions", d.dimensions],
+        ["Carpet Area", d.carpet_area],
+        ["Built Year", d.built_year],
+        ["Parking", d.parking_info],
+        ["Bathrooms", d.bathrooms],
+      ];
+    }
+    // land
+    return [
+      ["Land Size", d.land_size ?? d.carpet_area],
+      ["Dimensions", d.dimensions],
+    ];
+  })().filter(([, v]) => v !== undefined && v !== "" && v !== "—") as [string, string | number][];
 
   return (
     <>

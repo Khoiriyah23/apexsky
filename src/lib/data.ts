@@ -175,6 +175,14 @@ export const FEATURED_PROPERTIES: Property[] = [
       balcony_count: 2,
       parking_info: "2-car covered + guest bay",
     },
+    amenities: [
+      "Residents-only pool deck",
+      "Chef's kitchen",
+      "En-suite bedrooms",
+      "Staff quarters",
+      "Private entrance",
+      "Boutique gated development",
+    ],
   },
 ];
 

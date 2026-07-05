@@ -245,6 +245,23 @@ function PropertyDetailPage() {
                 ))}
               </dl>
             </div>
+
+            {property.amenities && property.amenities.length > 0 && (
+              <div className="mt-8">
+                <h2 className="font-display text-xl font-semibold">Amenities</h2>
+                <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {property.amenities.map((a) => (
+                    <li
+                      key={a}
+                      className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm"
+                    >
+                      <span className="size-1.5 rounded-full bg-brand" />
+                      {a}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
       </section>

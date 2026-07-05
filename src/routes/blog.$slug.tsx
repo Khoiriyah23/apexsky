@@ -114,7 +114,7 @@ function BlogDetail() {
               </h1>
 
               <div className="mt-8 grid gap-6 text-base leading-relaxed text-muted-foreground">
-                {post.content.slice(0, 3).map((p, i) => (
+                {post.content.slice(0, 3).map((p: string, i: number) => (
                   <p key={i}>{p}</p>
                 ))}
                 {post.pullQuote && (
@@ -122,7 +122,7 @@ function BlogDetail() {
                     {post.pullQuote}
                   </blockquote>
                 )}
-                {post.content.slice(3).map((p, i) => (
+                {post.content.slice(3).map((p: string, i: number) => (
                   <p key={i + 3}>{p}</p>
                 ))}
               </div>

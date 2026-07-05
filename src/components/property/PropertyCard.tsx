@@ -21,8 +21,19 @@ const STATUS_STYLES: Record<PropertyStatus, string> = {
 };
 
 export function PropertyCard({ property }: { property: Property }) {
+  const stop = (e: React.MouseEvent) => e.stopPropagation();
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground transition-shadow hover:shadow-lg">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground transition-shadow hover:shadow-lg focus-within:ring-2 focus-within:ring-foreground/40">
+      {/* Full-card click overlay */}
+      <Link
+        to="/properties/$id"
+        params={{ id: property.id }}
+        aria-label={`View details for ${property.title}`}
+        className="absolute inset-0 z-10"
+      >
+        <span className="sr-only">View details</span>
+      </Link>
+
       <div className="relative aspect-[4/3] overflow-hidden">
         <img
           src={property.image}
@@ -30,7 +41,7 @@ export function PropertyCard({ property }: { property: Property }) {
           loading="lazy"
           className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="absolute inset-x-3 top-3 flex items-center justify-between">
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between">
           <span
             className={cn(
               "rounded-full px-2.5 py-1 text-xs font-medium capitalize",
@@ -47,25 +58,21 @@ export function PropertyCard({ property }: { property: Property }) {
 
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div>
-          <Link
-            to="/properties/$id"
-            params={{ id: property.id }}
-            className="font-display text-lg font-semibold leading-tight hover:underline"
-          >
+          <h3 className="font-display text-lg font-semibold leading-tight group-hover:underline">
             {property.title}
-          </Link>
+          </h3>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
             <MapPin className="size-3.5" /> {property.location}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          {property.beds != null && (
+          {property.beds != null && property.beds > 0 && (
             <span className="inline-flex items-center gap-1">
               <BedDouble className="size-3.5" /> {property.beds} bd
             </span>
           )}
-          {property.baths != null && (
+          {property.baths != null && property.baths > 0 && (
             <span className="inline-flex items-center gap-1">
               <Bath className="size-3.5" /> {property.baths} ba
             </span>
@@ -86,7 +93,8 @@ export function PropertyCard({ property }: { property: Property }) {
             href={inquireUrl(property.title, property.id)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full bg-whatsapp px-3.5 py-2 text-xs font-medium text-whatsapp-foreground transition-opacity hover:opacity-90"
+            onClick={stop}
+            className="relative z-20 inline-flex items-center gap-1.5 rounded-full bg-whatsapp px-3.5 py-2 text-xs font-medium text-whatsapp-foreground transition-opacity hover:opacity-90"
           >
             Inquire <ArrowUpRight className="size-3.5" />
           </a>

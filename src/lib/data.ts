@@ -83,6 +83,14 @@ export const FEATURED_PROPERTIES: Property[] = [
       balcony_count: 3,
       parking_info: "4-car covered garage",
     },
+    amenities: [
+      "Rooftop terrace",
+      "Private landscaped garden",
+      "Inverter-backed solar",
+      "Smart-home wiring",
+      "24/7 estate security",
+      "Fibre internet ready",
+    ],
   },
   {
     id: "p2",

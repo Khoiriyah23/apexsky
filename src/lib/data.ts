@@ -138,12 +138,17 @@ export const FEATURED_PROPERTIES: Property[] = [
       "A rare 1,000 sqm titled parcel with direct waterfront access along the Ibeju-Lekki corridor. Positioned inside a gated, master-planned enclave with paved access roads, drainage, and perimeter security. C of O in hand, survey plan available.",
     sizeSqm: 1000,
     details: {
-      built_up_area: "—",
       dimensions: "25 × 40 m",
-      carpet_area: "1,000 sqm (plot)",
-      built_year: "—",
-      parking_info: "On-plot per approved plan",
+      land_size: "1,000 sqm",
     },
+    amenities: [
+      "C of O title",
+      "Gated master-planned enclave",
+      "Paved access roads",
+      "Drainage in place",
+      "Perimeter security",
+      "Direct waterfront access",
+    ],
   },
   {
     id: "p4",

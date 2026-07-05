@@ -190,20 +190,24 @@ function Properties() {
               {filtered.map((p) => (
                 <article
                   key={p.id}
-                  className="grid gap-5 overflow-hidden rounded-2xl border border-border bg-card p-4 sm:grid-cols-[minmax(0,240px)_1fr] sm:p-5"
+                  className="group relative grid gap-5 overflow-hidden rounded-2xl border border-border bg-card p-4 transition-shadow hover:shadow-lg focus-within:ring-2 focus-within:ring-foreground/40 sm:grid-cols-[minmax(0,240px)_1fr] sm:p-5"
                 >
                   <Link
                     to="/properties/$id"
                     params={{ id: p.id }}
-                    className="overflow-hidden rounded-xl"
+                    aria-label={`View details for ${p.title}`}
+                    className="absolute inset-0 z-10"
                   >
+                    <span className="sr-only">View details</span>
+                  </Link>
+                  <div className="overflow-hidden rounded-xl">
                     <img
                       src={p.image}
                       alt={p.title}
                       loading="lazy"
-                      className="aspect-[4/3] w-full object-cover transition-transform hover:scale-105"
+                      className="aspect-[4/3] w-full object-cover transition-transform group-hover:scale-105"
                     />
-                  </Link>
+                  </div>
                   <div className="flex flex-col justify-between gap-4">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -219,13 +223,9 @@ function Properties() {
                           For {p.listingType} · {p.category}
                         </span>
                       </div>
-                      <Link
-                        to="/properties/$id"
-                        params={{ id: p.id }}
-                        className="mt-3 block font-display text-xl font-semibold hover:underline"
-                      >
+                      <h3 className="mt-3 font-display text-xl font-semibold group-hover:underline">
                         {p.title}
-                      </Link>
+                      </h3>
                       <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
                         <MapPin className="size-3.5" /> {p.location}
                       </p>
@@ -246,23 +246,15 @@ function Properties() {
                         <div className="text-xs text-muted-foreground">Price</div>
                         <div className="font-display text-xl font-semibold">{p.price}</div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Link
-                          to="/properties/$id"
-                          params={{ id: p.id }}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-foreground px-3.5 py-2 text-xs font-medium hover:bg-foreground hover:text-background"
-                        >
-                          View details
-                        </Link>
-                        <a
-                          href={inquireUrl(p.title, p.id)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-full bg-whatsapp px-3.5 py-2 text-xs font-medium text-whatsapp-foreground hover:opacity-90"
-                        >
-                          Inquire <ArrowUpRight className="size-3.5" />
-                        </a>
-                      </div>
+                      <a
+                        href={inquireUrl(p.title, p.id)}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="relative z-20 inline-flex items-center gap-1.5 rounded-full bg-whatsapp px-3.5 py-2 text-xs font-medium text-whatsapp-foreground hover:opacity-90"
+                      >
+                        Inquire <ArrowUpRight className="size-3.5" />
+                      </a>
                     </div>
                   </div>
                 </article>

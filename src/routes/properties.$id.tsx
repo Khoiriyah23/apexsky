@@ -148,7 +148,7 @@ function PropertyDetailPage() {
               </div>
             )}
 
-            <div className="mt-10">
+            <div id="inquiry" className="mt-10 scroll-mt-28">
               <PropertyInquiryForm propertyId={property.id} propertyTitle={property.title} />
             </div>
           </div>

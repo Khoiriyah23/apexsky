@@ -1,22 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { Search } from "lucide-react";
 import { BLOG_CATEGORIES, BLOG_POSTS, type BlogPost } from "@/lib/blog";
 
 export function BlogSidebar({ currentSlug }: { currentSlug?: string }) {
   const latest = BLOG_POSTS.filter((p) => p.slug !== currentSlug).slice(0, 3);
   return (
     <aside className="grid gap-8">
-      {/* Cosmetic search — wiring intentionally deferred */}
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input
-          type="search"
-          placeholder="Search"
-          aria-label="Search posts (coming soon)"
-          disabled
-          className="w-full rounded-full border border-border bg-card px-11 py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
-        />
-      </div>
+
 
       <section>
         <h3 className="font-display text-lg font-semibold">Latest Posts</h3>

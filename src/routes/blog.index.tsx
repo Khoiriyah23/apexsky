@@ -5,7 +5,7 @@ import { ContactCTA } from "@/components/sections/ContactCTA";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { BLOG_POSTS } from "@/lib/blog";
 
-export const Route = createFileRoute("/blog")({
+export const Route = createFileRoute("/blog/")({
   head: () => ({
     meta: [
       { title: "Blog — Apexsky Nigeria" },

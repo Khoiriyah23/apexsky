@@ -7,6 +7,7 @@ const FOOTER_NAV = [
   { to: "/about", label: "About Us" },
   { to: "/properties", label: "Properties" },
   { to: "/blog", label: "Blog" },
+  { to: "/faq", label: "FAQ" },
   { to: "/contact", label: "Contact Us" },
 ] as const;
 

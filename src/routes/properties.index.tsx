@@ -67,7 +67,7 @@ function Properties() {
   const [price, setPrice] = useState<PriceFilter>("all");
 
   const locations = useMemo(
-    () => Array.from(new Set(FEATURED_PROPERTIES.map((p) => p.location.split(",").pop()?.trim() ?? p.location))),
+    () => Array.from(new Set(FEATURED_PROPERTIES.map((p) => p.location_city))),
     [],
   );
 
@@ -75,11 +75,14 @@ function Properties() {
     () =>
       FEATURED_PROPERTIES.filter((p) => {
         if (category !== "all" && p.category !== category) return false;
-        if (listing !== "all" && p.listingType !== listing) return false;
-        if (location !== "all" && !p.location.toLowerCase().includes(location.toLowerCase())) return false;
+        if (listing !== "all" && p.listing_type !== listing) return false;
+        if (
+          location !== "all" &&
+          !locationLabel(p).toLowerCase().includes(location.toLowerCase())
+        )
+          return false;
         if (price !== "all") {
-          const m = parsePriceMillions(p.price);
-          if (m == null) return false;
+          const m = priceMillions(p.price);
           if (price === "under100" && m >= 100) return false;
           if (price === "100to250" && (m < 100 || m >= 250)) return false;
           if (price === "250to500" && (m < 250 || m >= 500)) return false;
@@ -202,7 +205,7 @@ function Properties() {
                   </Link>
                   <div className="overflow-hidden rounded-xl">
                     <img
-                      src={p.image}
+                      src={coverImage(p)}
                       alt={p.title}
                       loading="lazy"
                       className="aspect-[4/3] w-full object-cover transition-transform group-hover:scale-105"
@@ -220,31 +223,31 @@ function Properties() {
                           {STATUS_LABEL[p.status]}
                         </span>
                         <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium capitalize">
-                          For {p.listingType} · {p.category}
+                          For {p.listing_type} · {p.category}
                         </span>
                       </div>
                       <h3 className="mt-3 font-display text-xl font-semibold group-hover:underline">
                         {p.title}
                       </h3>
                       <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-                        <MapPin className="size-3.5" /> {p.location}
+                        <MapPin className="size-3.5" /> {locationLabel(p)}
                       </p>
                       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                        {p.beds != null && p.beds > 0 && (
-                          <span className="inline-flex items-center gap-1"><BedDouble className="size-3.5" /> {p.beds} bd</span>
+                        {p.bedrooms != null && p.bedrooms > 0 && (
+                          <span className="inline-flex items-center gap-1"><BedDouble className="size-3.5" /> {p.bedrooms} bd</span>
                         )}
-                        {p.baths != null && p.baths > 0 && (
-                          <span className="inline-flex items-center gap-1"><Bath className="size-3.5" /> {p.baths} ba</span>
+                        {p.bathrooms != null && p.bathrooms > 0 && (
+                          <span className="inline-flex items-center gap-1"><Bath className="size-3.5" /> {p.bathrooms} ba</span>
                         )}
-                        {p.sizeSqm != null && (
-                          <span className="inline-flex items-center gap-1"><Ruler className="size-3.5" /> {p.sizeSqm} sqm</span>
+                        {displaySizeSqm(p) != null && (
+                          <span className="inline-flex items-center gap-1"><Ruler className="size-3.5" /> {displaySizeSqm(p)} sqm</span>
                         )}
                       </div>
                     </div>
                     <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border pt-4">
                       <div>
                         <div className="text-xs text-muted-foreground">Price</div>
-                        <div className="font-display text-xl font-semibold">{p.price}</div>
+                        <div className="font-display text-xl font-semibold">{formatPrice(p)}</div>
                       </div>
                       <a
                         href={inquireUrl(p.title, p.id)}

@@ -96,7 +96,7 @@ function PropertyDetailPage() {
     }
   }
 
-  const detailRows: [string, string | number | undefined | null][] = (() => {
+  const detailRows: Array<[string, string | number | undefined | null]> = (() => {
     if (property.category === "residential") {
       return [
         ["Bedrooms", property.bedrooms],

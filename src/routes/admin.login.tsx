@@ -2,7 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+// Auth is UI-only for now — real Supabase wiring lands after this app is
+// migrated to our external Supabase project.
 import { AuthShell } from "@/components/admin/AuthShell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,13 +29,10 @@ function AdminLogin() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    // UI-only stub. Simulate a short delay so the button state is visible.
+    await new Promise((r) => setTimeout(r, 400));
     setLoading(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    toast.success("Signed in");
+    toast.info("Admin auth isn't wired yet — this screen is UI-only for now.");
     navigate({ to: "/" });
   }
 

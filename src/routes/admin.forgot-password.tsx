@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+// UI-only for now.
 import { AuthShell } from "@/components/admin/AuthShell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,16 +26,9 @@ function ForgotPassword() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: false },
-    });
+    await new Promise((r) => setTimeout(r, 400));
     setLoading(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    toast.success("OTP sent to your email");
+    toast.success("If this were live, we'd send a code to your email.");
     navigate({ to: "/admin/verify-otp", search: { email } });
   }
 

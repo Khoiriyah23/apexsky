@@ -13,7 +13,7 @@ export function BlogCard({ post }: { post: BlogPost }) {
       />
       <div className="aspect-[16/11] overflow-hidden">
         <img
-          src={post.cover}
+          src={post.cover_image_url}
           alt={post.title}
           loading="lazy"
           className="size-full object-cover transition-transform duration-500 group-hover:scale-105"

@@ -39,7 +39,7 @@ function LatestItem({ post }: { post: BlogPost }) {
         className="group flex items-start gap-3"
       >
         <img
-          src={post.cover}
+          src={post.cover_image_url}
           alt=""
           loading="lazy"
           className="size-16 shrink-0 rounded-lg object-cover"

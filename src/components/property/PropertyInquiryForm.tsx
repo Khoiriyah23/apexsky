@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { saveInquiryMock } from "@/lib/data";
 import { inquireUrl } from "@/lib/whatsapp";
 
 const schema = z.object({
@@ -32,21 +32,21 @@ export function PropertyInquiryForm({
     }
     setPending(true);
     try {
-      const { error } = await supabase.from("property_inquiries").insert({
+      // Mock persistence — real Supabase wiring happens in the migration to
+      // our external project later.
+      saveInquiryMock({
         property_id: propertyId,
-        property_title: propertyTitle,
-        ...parsed.data,
+        name: parsed.data.name,
+        phone: parsed.data.phone,
+        email: parsed.data.email,
+        message: parsed.data.message,
+        source: "contact_form",
       });
-      if (error) throw error;
 
       const waMessage = `Hello Apexsky, I'm ${parsed.data.name}. I'd like more info on "${propertyTitle}" (ref: ${propertyId}).\n\n${parsed.data.message}\n\nReach me: ${parsed.data.phone} / ${parsed.data.email}`;
       window.open(inquireUrlWithMessage(waMessage), "_blank");
       toast.success("Inquiry sent — we'll follow up shortly.");
       form.reset();
-    } catch (err) {
-      console.error(err);
-      toast.error("Could not save inquiry. Opening WhatsApp instead.");
-      window.open(inquireUrl(propertyTitle, propertyId), "_blank");
     } finally {
       setPending(false);
     }
@@ -125,7 +125,6 @@ function Field({
 }
 
 function inquireUrlWithMessage(message: string) {
-  // Reuse whatsapp helper's number by rebuilding the URL with a custom message.
   const url = new URL(inquireUrl("_", "_"));
   url.searchParams.set("text", message);
   return url.toString();

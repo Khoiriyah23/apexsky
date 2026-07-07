@@ -1,11 +1,16 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import { getPostBySlug, BLOG_POSTS } from "@/lib/blog";
+import {
+  BLOG_POSTS,
+  contentParagraphs,
+  getCommentsForPost,
+  getPostBySlug,
+  type BlogComment,
+} from "@/lib/blog";
 import { BlogSidebar } from "@/components/blog/BlogSidebar";
 import { CommentForm } from "@/components/blog/CommentForm";
 import { ContactCTA } from "@/components/sections/ContactCTA";
-import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: ({ params }) => {
@@ -26,7 +31,7 @@ export const Route = createFileRoute("/blog/$slug")({
         { name: "description", content: post.excerpt },
         { property: "og:title", content: post.title },
         { property: "og:description", content: post.excerpt },
-        { property: "og:image", content: post.cover },
+        { property: "og:image", content: post.cover_image_url },
         { property: "og:type", content: "article" },
       ],
     };
@@ -41,61 +46,30 @@ export const Route = createFileRoute("/blog/$slug")({
   ),
 });
 
-interface Comment {
-  id: string;
-  name: string;
-  message: string;
-  created_at: string;
-}
-
 function BlogDetail() {
   const { post } = Route.useLoaderData();
-  const [comments, setComments] = useState<Comment[]>([]);
+  const [comments, setComments] = useState<BlogComment[]>([]);
+  const paragraphs = contentParagraphs(post);
 
   useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      const { data, error } = await supabase
-        .from("blog_comments")
-        .select("id, name, message, created_at")
-        .eq("post_slug", post.slug)
-        .order("created_at", { ascending: false });
-      if (!cancelled && !error && data) setComments(data as Comment[]);
-    }
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [post.slug]);
-
-  async function refresh() {
-    const { data } = await supabase
-      .from("blog_comments")
-      .select("id, name, message, created_at")
-      .eq("post_slug", post.slug)
-      .order("created_at", { ascending: false });
-    if (data) setComments(data as Comment[]);
-  }
+    setComments(getCommentsForPost(post.id));
+  }, [post.id]);
 
   return (
     <>
       <article className="pt-28 pb-16 md:pt-32 md:pb-24">
         <div className="container-page">
           <nav className="mb-6 flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Link to="/" className="hover:text-foreground">
-              Home
-            </Link>
+            <Link to="/" className="hover:text-foreground">Home</Link>
             <ChevronRight className="size-3.5" />
-            <Link to="/blog" className="hover:text-foreground">
-              Blog
-            </Link>
+            <Link to="/blog" className="hover:text-foreground">Blog</Link>
             <ChevronRight className="size-3.5" />
             <span className="line-clamp-1 text-foreground">{post.title}</span>
           </nav>
 
           <div className="overflow-hidden rounded-3xl">
             <img
-              src={post.cover}
+              src={post.cover_image_url}
               alt={post.title}
               className="aspect-[16/7] w-full object-cover"
             />
@@ -114,7 +88,7 @@ function BlogDetail() {
               </h1>
 
               <div className="mt-8 grid gap-6 text-base leading-relaxed text-muted-foreground">
-                {post.content.slice(0, 3).map((p: string, i: number) => (
+                {paragraphs.slice(0, 3).map((p, i) => (
                   <p key={i}>{p}</p>
                 ))}
                 {post.pullQuote && (
@@ -122,12 +96,11 @@ function BlogDetail() {
                     {post.pullQuote}
                   </blockquote>
                 )}
-                {post.content.slice(3).map((p: string, i: number) => (
+                {paragraphs.slice(3).map((p, i) => (
                   <p key={i + 3}>{p}</p>
                 ))}
               </div>
 
-              {/* Comments */}
               <section className="mt-16">
                 <h2 className="font-display text-2xl font-semibold">
                   {comments.length} {comments.length === 1 ? "Comment" : "Comments"}
@@ -163,14 +136,12 @@ function BlogDetail() {
                 </ul>
               </section>
 
-              {/* Leave a Reply */}
               <section className="mt-12">
                 <h2 className="font-display text-2xl font-semibold">Leave a Reply</h2>
                 <div className="mt-6">
                   <CommentForm
-                    postSlug={post.slug}
-                    postTitle={post.title}
-                    onPosted={refresh}
+                    postId={post.id}
+                    onPosted={(c) => setComments((prev) => [c, ...prev])}
                   />
                 </div>
               </section>

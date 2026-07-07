@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { supabase } from "@/integrations/supabase/client";
+// UI-only for now.
 import { AuthShell } from "@/components/admin/AuthShell";
 import { Button } from "@/components/ui/button";
 
@@ -67,28 +67,17 @@ function VerifyOtp() {
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+    await new Promise((r) => setTimeout(r, 400));
     setLoading(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
     navigate({ to: "/admin/reset-password" });
   }
 
   async function resend() {
     if (countdown > 0) return;
     setResending(true);
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: false },
-    });
+    await new Promise((r) => setTimeout(r, 400));
     setResending(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    toast.success("Code resent");
+    toast.success("Code resent (demo)");
     setCountdown(30);
   }
 

@@ -96,30 +96,31 @@ function PropertyDetailPage() {
     }
   }
 
-  const detailRows: Array<[string, string | number | undefined | null]> = (() => {
+  type Row = [string, string | number | undefined | null];
+  const detailRows: Row[] = (() => {
     if (property.category === "residential") {
       return [
-        ["Bedrooms", property.bedrooms],
-        ["Bathrooms", property.bathrooms],
-        ["Balcony", property.balcony_count],
-        ["Parking", property.parking_info],
-        ["Built Up Area", property.built_up_area],
-        ["Built Year", property.built_year],
+        ["Bedrooms", property.bedrooms] as Row,
+        ["Bathrooms", property.bathrooms] as Row,
+        ["Balcony", property.balcony_count] as Row,
+        ["Parking", property.parking_info] as Row,
+        ["Built Up Area", property.built_up_area] as Row,
+        ["Built Year", property.built_year] as Row,
       ];
     }
     if (property.category === "commercial") {
       return [
-        ["Built Up Area", property.built_up_area],
-        ["Dimensions", property.dimensions],
-        ["Carpet Area", property.carpet_area],
-        ["Built Year", property.built_year],
-        ["Parking", property.parking_info],
-        ["Bathrooms", property.bathrooms],
+        ["Built Up Area", property.built_up_area] as Row,
+        ["Dimensions", property.dimensions] as Row,
+        ["Carpet Area", property.carpet_area] as Row,
+        ["Built Year", property.built_year] as Row,
+        ["Parking", property.parking_info] as Row,
+        ["Bathrooms", property.bathrooms] as Row,
       ];
     }
     return [
-      ["Land Size", property.land_size ? `${property.land_size} sqm` : null],
-      ["Dimensions", property.dimensions],
+      ["Land Size", property.land_size ? `${property.land_size} sqm` : null] as Row,
+      ["Dimensions", property.dimensions] as Row,
     ];
   })().filter(([, v]) => v !== undefined && v !== null && v !== "" && v !== "—");
 

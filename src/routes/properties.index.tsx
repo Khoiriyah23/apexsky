@@ -7,6 +7,10 @@ import { PageHero } from "@/components/sections/PageHero";
 import { PropertyCard } from "@/components/property/PropertyCard";
 import {
   FEATURED_PROPERTIES,
+  coverImage,
+  displaySizeSqm,
+  formatPrice,
+  locationLabel,
   type ListingType,
   type PropertyCategory,
   type PropertyStatus,
@@ -51,12 +55,8 @@ const STATUS_STYLES: Record<PropertyStatus, string> = {
   reserved: "bg-status-reserved text-black/80",
 };
 
-function parsePriceMillions(price: string): number | null {
-  const match = price.replace(/,/g, "").match(/([\d.]+)/);
-  if (!match) return null;
-  const n = Number(match[1]);
-  if (Number.isNaN(n)) return null;
-  return n / 1_000_000;
+function priceMillions(price: number): number {
+  return price / 1_000_000;
 }
 
 function Properties() {

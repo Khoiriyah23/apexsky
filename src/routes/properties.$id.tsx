@@ -1,7 +1,17 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Bath, BedDouble, ChevronRight, MapPin, Ruler, Share2 } from "lucide-react";
 import { useState } from "react";
-import { getPropertyById, getSimilarProperties, type Property, type PropertyStatus } from "@/lib/data";
+import {
+  coverImage,
+  displaySizeSqm,
+  formatPrice,
+  galleryImages,
+  getPropertyById,
+  getSimilarProperties,
+  locationLabel,
+  type Property,
+  type PropertyStatus,
+} from "@/lib/data";
 import { inquireUrl } from "@/lib/whatsapp";
 import { PropertyInquiryForm } from "@/components/property/PropertyInquiryForm";
 import { PropertyCard } from "@/components/property/PropertyCard";
@@ -36,10 +46,14 @@ export const Route = createFileRoute("/properties/$id")({
     meta: loaderData
       ? [
           { title: `${loaderData.property.title} — Apexsky Nigeria` },
-          { name: "description", content: loaderData.property.description ?? loaderData.property.location },
+          {
+            name: "description",
+            content:
+              loaderData.property.description ?? locationLabel(loaderData.property),
+          },
           { property: "og:title", content: loaderData.property.title },
-          { property: "og:description", content: loaderData.property.location },
-          { property: "og:image", content: loaderData.property.image },
+          { property: "og:description", content: locationLabel(loaderData.property) },
+          { property: "og:image", content: coverImage(loaderData.property) },
         ]
       : [{ title: "Property — Apexsky Nigeria" }, { name: "robots", content: "noindex" }],
   }),
@@ -64,15 +78,15 @@ function PropertyDetailPage() {
   const data = Route.useLoaderData() as { property: Property; similar: Property[] };
   const property = data.property;
   const similar = data.similar;
-  const gallery: string[] = property.gallery && property.gallery.length ? property.gallery : [property.image];
-  const [active, setActive] = useState<string>(gallery[0]);
-  const d = property.details ?? {};
+  const gallery = galleryImages(property);
+  const [active, setActive] = useState<string>(gallery[0] ?? coverImage(property));
+  const size = displaySizeSqm(property);
 
   async function share() {
     const url = typeof window !== "undefined" ? window.location.href : "";
     try {
       if (navigator.share) {
-        await navigator.share({ title: property.title, text: property.location, url });
+        await navigator.share({ title: property.title, text: locationLabel(property), url });
       } else {
         await navigator.clipboard.writeText(url);
         toast.success("Link copied");
@@ -82,37 +96,35 @@ function PropertyDetailPage() {
     }
   }
 
-  const detailRows: [string, string | number | undefined][] = (() => {
+  const detailRows: [string, string | number | undefined | null][] = (() => {
     if (property.category === "residential") {
       return [
-        ["Bedrooms", d.bedrooms],
-        ["Bathrooms", d.bathrooms],
-        ["Balcony", d.balcony_count],
-        ["Parking", d.parking_info],
-        ["Built Up Area", d.built_up_area],
-        ["Built Year", d.built_year],
+        ["Bedrooms", property.bedrooms],
+        ["Bathrooms", property.bathrooms],
+        ["Balcony", property.balcony_count],
+        ["Parking", property.parking_info],
+        ["Built Up Area", property.built_up_area],
+        ["Built Year", property.built_year],
       ];
     }
     if (property.category === "commercial") {
       return [
-        ["Built Up Area", d.built_up_area],
-        ["Dimensions", d.dimensions],
-        ["Carpet Area", d.carpet_area],
-        ["Built Year", d.built_year],
-        ["Parking", d.parking_info],
-        ["Bathrooms", d.bathrooms],
+        ["Built Up Area", property.built_up_area],
+        ["Dimensions", property.dimensions],
+        ["Carpet Area", property.carpet_area],
+        ["Built Year", property.built_year],
+        ["Parking", property.parking_info],
+        ["Bathrooms", property.bathrooms],
       ];
     }
-    // land
     return [
-      ["Land Size", d.land_size ?? d.carpet_area],
-      ["Dimensions", d.dimensions],
+      ["Land Size", property.land_size ? `${property.land_size} sqm` : null],
+      ["Dimensions", property.dimensions],
     ];
-  })().filter(([, v]) => v !== undefined && v !== "" && v !== "—") as [string, string | number][];
+  })().filter(([, v]) => v !== undefined && v !== null && v !== "" && v !== "—");
 
   return (
     <>
-      {/* Breadcrumb strip */}
       <div className="border-b border-border bg-background pt-24">
         <div className="container-page flex flex-wrap items-center gap-1.5 py-4 text-sm text-muted-foreground">
           <Link to="/" className="hover:text-foreground">Home</Link>
@@ -125,7 +137,6 @@ function PropertyDetailPage() {
 
       <section className="py-8 md:py-12">
         <div className="container-page grid gap-10 lg:grid-cols-[1.15fr_1fr]">
-          {/* Left: gallery + inquiry form */}
           <div>
             <div className="overflow-hidden rounded-2xl border border-border">
               <img src={active} alt={property.title} className="aspect-[4/3] w-full object-cover" />
@@ -153,7 +164,6 @@ function PropertyDetailPage() {
             </div>
           </div>
 
-          {/* Right: details */}
           <div>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
@@ -161,7 +171,7 @@ function PropertyDetailPage() {
                   {property.title}
                 </h1>
                 <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-                  <MapPin className="size-4" /> {property.location}
+                  <MapPin className="size-4" /> {locationLabel(property)}
                 </p>
               </div>
               <button
@@ -183,7 +193,7 @@ function PropertyDetailPage() {
                 {STATUS_LABEL[property.status]}
               </span>
               <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium capitalize">
-                For {property.listingType}
+                For {property.listing_type}
               </span>
               <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium capitalize">
                 {property.category}
@@ -191,20 +201,20 @@ function PropertyDetailPage() {
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-              {property.beds != null && property.beds > 0 && (
-                <span className="inline-flex items-center gap-1.5"><BedDouble className="size-4" /> {property.beds} bedrooms</span>
+              {property.bedrooms != null && property.bedrooms > 0 && (
+                <span className="inline-flex items-center gap-1.5"><BedDouble className="size-4" /> {property.bedrooms} bedrooms</span>
               )}
-              {property.baths != null && property.baths > 0 && (
-                <span className="inline-flex items-center gap-1.5"><Bath className="size-4" /> {property.baths} baths</span>
+              {property.bathrooms != null && property.bathrooms > 0 && (
+                <span className="inline-flex items-center gap-1.5"><Bath className="size-4" /> {property.bathrooms} baths</span>
               )}
-              {property.sizeSqm != null && (
-                <span className="inline-flex items-center gap-1.5"><Ruler className="size-4" /> {property.sizeSqm} sqm</span>
+              {size != null && (
+                <span className="inline-flex items-center gap-1.5"><Ruler className="size-4" /> {size} sqm</span>
               )}
             </div>
 
             <div className="mt-6 rounded-2xl border border-border bg-muted/40 p-5">
               <div className="text-xs uppercase tracking-widest text-muted-foreground">Price</div>
-              <div className="mt-1 font-display text-3xl font-semibold">{property.price}</div>
+              <div className="mt-1 font-display text-3xl font-semibold">{formatPrice(property)}</div>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <a
                   href={inquireUrl(property.title, property.id)}
@@ -247,24 +257,24 @@ function PropertyDetailPage() {
                   >
                     <dt className="text-muted-foreground">{label}</dt>
                     <dd className="font-medium text-foreground">
-                      {value !== undefined && value !== "" ? value : "—"}
+                      {value !== undefined && value !== null && value !== "" ? value : "—"}
                     </dd>
                   </div>
                 ))}
               </dl>
             </div>
 
-            {property.amenities && property.amenities.length > 0 && (
+            {property.amenities.length > 0 && (
               <div className="mt-8">
                 <h2 className="font-display text-xl font-semibold">Amenities</h2>
                 <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {property.amenities.map((a) => (
                     <li
-                      key={a}
+                      key={a.id}
                       className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm"
                     >
                       <span className="size-1.5 rounded-full bg-brand" />
-                      {a}
+                      {a.name}
                     </li>
                   ))}
                 </ul>

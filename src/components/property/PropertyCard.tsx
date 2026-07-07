@@ -1,6 +1,13 @@
 import { ArrowUpRight, Bath, BedDouble, MapPin, Ruler } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import type { Property, PropertyStatus } from "@/lib/data";
+import {
+  coverImage,
+  displaySizeSqm,
+  formatPrice,
+  locationLabel,
+  type Property,
+  type PropertyStatus,
+} from "@/lib/data";
 import { inquireUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
@@ -22,9 +29,9 @@ const STATUS_STYLES: Record<PropertyStatus, string> = {
 
 export function PropertyCard({ property }: { property: Property }) {
   const stop = (e: React.MouseEvent) => e.stopPropagation();
+  const size = displaySizeSqm(property);
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground transition-shadow hover:shadow-lg focus-within:ring-2 focus-within:ring-foreground/40">
-      {/* Full-card click overlay */}
       <Link
         to="/properties/$id"
         params={{ id: property.id }}
@@ -36,7 +43,7 @@ export function PropertyCard({ property }: { property: Property }) {
 
       <div className="relative aspect-[4/3] overflow-hidden">
         <img
-          src={property.image}
+          src={coverImage(property)}
           alt={property.title}
           loading="lazy"
           className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -51,7 +58,7 @@ export function PropertyCard({ property }: { property: Property }) {
             {STATUS_LABEL[property.status]}
           </span>
           <span className="rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium capitalize backdrop-blur">
-            For {property.listingType}
+            For {property.listing_type}
           </span>
         </div>
       </div>
@@ -62,24 +69,24 @@ export function PropertyCard({ property }: { property: Property }) {
             {property.title}
           </h3>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-            <MapPin className="size-3.5" /> {property.location}
+            <MapPin className="size-3.5" /> {locationLabel(property)}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          {property.beds != null && property.beds > 0 && (
+          {property.bedrooms != null && property.bedrooms > 0 && (
             <span className="inline-flex items-center gap-1">
-              <BedDouble className="size-3.5" /> {property.beds} bd
+              <BedDouble className="size-3.5" /> {property.bedrooms} bd
             </span>
           )}
-          {property.baths != null && property.baths > 0 && (
+          {property.bathrooms != null && property.bathrooms > 0 && (
             <span className="inline-flex items-center gap-1">
-              <Bath className="size-3.5" /> {property.baths} ba
+              <Bath className="size-3.5" /> {property.bathrooms} ba
             </span>
           )}
-          {property.sizeSqm != null && (
+          {size != null && (
             <span className="inline-flex items-center gap-1">
-              <Ruler className="size-3.5" /> {property.sizeSqm} sqm
+              <Ruler className="size-3.5" /> {size} sqm
             </span>
           )}
         </div>
@@ -87,7 +94,7 @@ export function PropertyCard({ property }: { property: Property }) {
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-border pt-4">
           <div>
             <div className="text-xs text-muted-foreground">Price</div>
-            <div className="font-display text-lg font-semibold">{property.price}</div>
+            <div className="font-display text-lg font-semibold">{formatPrice(property)}</div>
           </div>
           <a
             href={inquireUrl(property.title, property.id)}

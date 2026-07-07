@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { saveCommentMock, type BlogComment } from "@/lib/blog";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(120),
@@ -11,13 +11,11 @@ const schema = z.object({
 });
 
 export function CommentForm({
-  postSlug,
-  postTitle,
+  postId,
   onPosted,
 }: {
-  postSlug: string;
-  postTitle: string;
-  onPosted?: () => void;
+  postId: string;
+  onPosted?: (comment: BlogComment) => void;
 }) {
   const [pending, setPending] = useState(false);
 
@@ -32,18 +30,10 @@ export function CommentForm({
     }
     setPending(true);
     try {
-      const { error } = await supabase.from("blog_comments").insert({
-        post_slug: postSlug,
-        post_title: postTitle,
-        ...parsed.data,
-      });
-      if (error) throw error;
+      const comment = saveCommentMock({ post_id: postId, ...parsed.data });
       toast.success("Comment posted — thanks for reading.");
       form.reset();
-      onPosted?.();
-    } catch (err) {
-      console.error(err);
-      toast.error("Could not post your comment. Please try again.");
+      onPosted?.(comment);
     } finally {
       setPending(false);
     }

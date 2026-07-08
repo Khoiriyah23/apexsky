@@ -30,11 +30,11 @@ function AdminLogin() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    // UI-only stub. Simulate a short delay so the button state is visible.
     await new Promise((r) => setTimeout(r, 400));
+    setAdminSession();
     setLoading(false);
-    toast.info("Admin auth isn't wired yet — this screen is UI-only for now.");
-    navigate({ to: "/" });
+    toast.success("Signed in (UI-only stub).");
+    navigate({ to: "/admin" });
   }
 
   return (

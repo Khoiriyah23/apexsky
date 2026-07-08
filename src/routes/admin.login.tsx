@@ -8,6 +8,7 @@ import { AuthShell } from "@/components/admin/AuthShell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { setAdminSession } from "@/lib/admin-store";
 
 export const Route = createFileRoute("/admin/login")({
   head: () => ({

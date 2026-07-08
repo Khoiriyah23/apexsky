@@ -14,13 +14,20 @@ import { cn } from "@/lib/utils";
 import { clearAdminSession, hasAdminSession } from "@/lib/admin-store";
 import { toast } from "sonner";
 
-const NAV = [
+type NavItem = {
+  to: "/admin" | "/admin/properties" | "/admin/inquiries" | "/admin/blog" | "/admin/profile";
+  label: string;
+  icon: typeof LayoutDashboard;
+  exact?: boolean;
+};
+
+const NAV: NavItem[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/admin/properties", label: "Properties", icon: Home },
   { to: "/admin/inquiries", label: "Inquiries", icon: Inbox },
   { to: "/admin/blog", label: "Blog", icon: Newspaper },
   { to: "/admin/profile", label: "Company Profile", icon: Building2 },
-] as const;
+];
 
 export function AdminLayout({
   title,

@@ -9,6 +9,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -134,11 +135,31 @@ function RootComponent() {
       <div className="flex min-h-screen flex-col">
         {!isAdmin && <Header />}
         <main className="flex-1">
-          <Outlet />
+          {isAdmin ? <Outlet /> : <AnimatedOutlet pathname={pathname} />}
         </main>
         {!isAdmin && <Footer />}
       </div>
       <Toaster />
     </QueryClientProvider>
+  );
+}
+
+function AnimatedOutlet({ pathname }: { pathname: string }) {
+  const reduce = useReducedMotion();
+  if (reduce) return <Outlet />;
+  // Key by top-level segment so nested detail routes don't retrigger transitions on filter changes.
+  const key = pathname.split("/")[1] || "home";
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={key}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -4 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <Outlet />
+      </motion.div>
+    </AnimatePresence>
   );
 }

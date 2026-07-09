@@ -146,3 +146,30 @@
   background-color: var(--color-ink);
   color: var(--color-ink-foreground);
 }
+
+@keyframes apex-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-status-available) 55%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-status-available) 0%, transparent); }
+}
+
+@utility pulse-available {
+  animation: apex-pulse 2.2s ease-in-out infinite;
+}
+
+.tap {
+  transition: transform 150ms ease, background-color 200ms ease, color 200ms ease, opacity 200ms ease;
+}
+.tap:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .pulse-available { animation: none !important; }
+  .tap:active { transform: none !important; }
+}

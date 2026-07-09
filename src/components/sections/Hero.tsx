@@ -1,21 +1,32 @@
 import { ArrowUpRight, Search } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import heroImg from "@/assets/hero-home.jpg";
 
 export function Hero() {
+  const reduce = useReducedMotion();
+  const { scrollY } = useScroll();
+  const y = useTransform(scrollY, [0, 600], [0, 80]);
+
   return (
     <section className="surface-ink relative isolate overflow-hidden">
-      <img
+      <motion.img
         src={heroImg}
         alt="Modern Nigerian home at dusk"
         width={1920}
         height={1280}
+        style={reduce ? undefined : { y, scale: 1.08 }}
         className="absolute inset-0 -z-10 size-full object-cover opacity-55"
         fetchPriority="high"
       />
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-ink/50 via-ink/30 to-ink" />
 
       <div className="container-page pt-20 pb-16 md:pt-28 md:pb-24">
-        <div className="mx-auto max-w-4xl text-center">
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 24 }}
+          animate={reduce ? undefined : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="mx-auto max-w-4xl text-center"
+        >
           <p className="text-xs font-medium text-ink-foreground/70 uppercase tracking-[0.3em]">
             Nigeria · Statewide
           </p>
@@ -27,9 +38,15 @@ export function Hero() {
             Apexsky helps local and diaspora clients buy, rent, and manage residential, commercial,
             and land properties across every state — through a single, senior point of contact.
           </p>
-        </div>
+        </motion.div>
 
-        <SearchBar />
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 24 }}
+          animate={reduce ? undefined : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <SearchBar />
+        </motion.div>
       </div>
     </section>
   );
@@ -60,7 +77,7 @@ function SearchBar() {
       </SelectField>
       <button
         type="submit"
-        className="mt-1 inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition hover:opacity-90 md:mt-0"
+        className="tap mt-1 inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background hover:opacity-90 md:mt-0"
       >
         <Search className="size-4" /> Search
         <ArrowUpRight className="size-4" />

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils";
 
@@ -14,10 +15,38 @@ const NAV = [
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
-      <div className="container-page flex h-16 items-center justify-between gap-6 md:h-20">
+    <motion.header
+      initial={false}
+      animate={
+        reduce
+          ? undefined
+          : {
+              backdropFilter: scrolled ? "blur(14px)" : "blur(8px)",
+              backgroundColor: scrolled
+                ? "color-mix(in oklab, var(--color-background) 88%, transparent)"
+                : "color-mix(in oklab, var(--color-background) 78%, transparent)",
+            }
+      }
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur"
+    >
+      <motion.div
+        initial={false}
+        animate={reduce ? undefined : { height: scrolled ? 60 : 76 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="container-page flex items-center justify-between gap-6"
+      >
         <Logo />
 
         <nav className="hidden items-center gap-8 md:flex">
@@ -37,10 +66,10 @@ export function Header() {
         <div className="hidden md:block">
           <Link
             to="/contact"
-            className="inline-flex items-center gap-2 rounded-full border border-foreground/80 px-5 py-2 text-sm font-medium transition-colors hover:bg-foreground hover:text-background"
+            className="tap inline-flex items-center gap-2 rounded-full border border-foreground/80 px-5 py-2 text-sm font-medium hover:bg-foreground hover:text-background"
           >
             Contact Us
-            <span className="grid size-5 place-items-center rounded-full bg-foreground text-background group-hover:bg-background group-hover:text-foreground">
+            <span className="grid size-5 place-items-center rounded-full bg-foreground text-background">
               <ArrowUpRight className="size-3" />
             </span>
           </Link>
@@ -49,12 +78,12 @@ export function Header() {
         <button
           type="button"
           aria-label={open ? "Close menu" : "Open menu"}
-          className="grid size-10 place-items-center rounded-full border border-border md:hidden"
+          className="tap grid size-10 place-items-center rounded-full border border-border md:hidden"
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <X className="size-4" /> : <Menu className="size-4" />}
         </button>
-      </div>
+      </motion.div>
 
       <div
         className={cn(
@@ -79,7 +108,7 @@ export function Header() {
             <Link
               to="/contact"
               onClick={() => setOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background"
+              className="tap mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background"
             >
               Contact Us
               <ArrowUpRight className="size-4" />
@@ -87,6 +116,6 @@ export function Header() {
           </div>
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 }

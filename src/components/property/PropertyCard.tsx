@@ -1,5 +1,6 @@
 import { ArrowUpRight, Bath, BedDouble, MapPin, Ruler } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   coverImage,
   displaySizeSqm,
@@ -30,8 +31,15 @@ const STATUS_STYLES: Record<PropertyStatus, string> = {
 export function PropertyCard({ property }: { property: Property }) {
   const stop = (e: React.MouseEvent) => e.stopPropagation();
   const size = displaySizeSqm(property);
+  const reduce = useReducedMotion();
+  const isAvailable = property.status === "available";
+
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground transition-shadow hover:shadow-lg focus-within:ring-2 focus-within:ring-foreground/40">
+    <motion.article
+      whileHover={reduce ? undefined : { y: -4, scale: 1.015 }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm transition-shadow hover:shadow-xl focus-within:ring-2 focus-within:ring-foreground/40"
+    >
       <Link
         to="/properties/$id"
         params={{ id: property.id }}
@@ -46,13 +54,14 @@ export function PropertyCard({ property }: { property: Property }) {
           src={coverImage(property)}
           alt={property.title}
           loading="lazy"
-          className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="size-full object-cover transition-transform duration-[600ms] ease-out group-hover:scale-[1.07]"
         />
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between">
           <span
             className={cn(
               "rounded-full px-2.5 py-1 text-xs font-medium capitalize",
               STATUS_STYLES[property.status],
+              isAvailable && "pulse-available",
             )}
           >
             {STATUS_LABEL[property.status]}
@@ -101,12 +110,12 @@ export function PropertyCard({ property }: { property: Property }) {
             target="_blank"
             rel="noreferrer"
             onClick={stop}
-            className="relative z-20 inline-flex items-center gap-1.5 rounded-full bg-whatsapp px-3.5 py-2 text-xs font-medium text-whatsapp-foreground transition-opacity hover:opacity-90"
+            className="tap relative z-20 inline-flex items-center gap-1.5 rounded-full bg-whatsapp px-3.5 py-2 text-xs font-medium text-whatsapp-foreground hover:opacity-90"
           >
             Inquire <ArrowUpRight className="size-3.5" />
           </a>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }

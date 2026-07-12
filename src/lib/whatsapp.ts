@@ -1,4 +1,4 @@
-export const APEXSKY_WHATSAPP = "2348000000000"; // placeholder — replaced by live company_profile.whatsapp_number where wired
+export const APEXSKY_WHATSAPP = "2349167770113";
 
 export function whatsappUrl(message: string, number: string = APEXSKY_WHATSAPP): string {
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;

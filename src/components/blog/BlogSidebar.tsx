@@ -1,18 +1,22 @@
 import { Link } from "@tanstack/react-router";
-import { BLOG_CATEGORIES, BLOG_POSTS, type BlogPost } from "@/lib/blog";
+import { BLOG_CATEGORIES, type BlogPost } from "@/lib/blog";
+import { useBlogPosts } from "@/hooks/useBlog";
 
 export function BlogSidebar({ currentSlug }: { currentSlug?: string }) {
-  const latest = BLOG_POSTS.filter((p) => p.slug !== currentSlug).slice(0, 3);
+  const { data: posts } = useBlogPosts();
+  const latest = (posts ?? []).filter((p) => p.slug !== currentSlug).slice(0, 3);
+
   return (
     <aside className="grid gap-8">
-
-
       <section>
         <h3 className="font-display text-lg font-semibold">Latest Posts</h3>
         <ul className="mt-4 grid gap-4">
           {latest.map((p) => (
             <LatestItem key={p.slug} post={p} />
           ))}
+          {latest.length === 0 && (
+            <li className="text-sm text-muted-foreground">No other posts yet.</li>
+          )}
         </ul>
       </section>
 

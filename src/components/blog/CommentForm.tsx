@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { saveCommentMock, type BlogComment } from "@/lib/blog";
+import { useCreateComment } from "@/hooks/useBlog";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(120),
@@ -10,14 +10,9 @@ const schema = z.object({
   message: z.string().trim().min(3, "Please write a comment").max(2000),
 });
 
-export function CommentForm({
-  postId,
-  onPosted,
-}: {
-  postId: string;
-  onPosted?: (comment: BlogComment) => void;
-}) {
+export function CommentForm({ postId }: { postId: string }) {
   const [pending, setPending] = useState(false);
+  const createComment = useCreateComment();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -30,10 +25,11 @@ export function CommentForm({
     }
     setPending(true);
     try {
-      const comment = saveCommentMock({ post_id: postId, ...parsed.data });
+      await createComment.mutateAsync({ post_id: postId, ...parsed.data });
       toast.success("Comment posted — thanks for reading.");
       form.reset();
-      onPosted?.(comment);
+    } catch {
+      toast.error("Failed to post comment. Please try again.");
     } finally {
       setPending(false);
     }

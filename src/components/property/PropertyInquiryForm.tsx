@@ -2,8 +2,9 @@ import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { saveInquiryMock } from "@/lib/data";
-import { inquireUrl } from "@/lib/whatsapp";
+import { useCreateInquiry } from "@/hooks/useInquiries";
+import { useCompanyProfile } from "@/hooks/useCompanyProfile";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(120),
@@ -20,6 +21,8 @@ export function PropertyInquiryForm({
   propertyTitle: string;
 }) {
   const [pending, setPending] = useState(false);
+  const createInquiry = useCreateInquiry();
+  const { data: profile } = useCompanyProfile();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -32,9 +35,7 @@ export function PropertyInquiryForm({
     }
     setPending(true);
     try {
-      // Mock persistence — real Supabase wiring happens in the migration to
-      // our external project later.
-      saveInquiryMock({
+      await createInquiry.mutateAsync({
         property_id: propertyId,
         name: parsed.data.name,
         phone: parsed.data.phone,
@@ -44,9 +45,14 @@ export function PropertyInquiryForm({
       });
 
       const waMessage = `Hello Apexsky, I'm ${parsed.data.name}. I'd like more info on "${propertyTitle}" (ref: ${propertyId}).\n\n${parsed.data.message}\n\nReach me: ${parsed.data.phone} / ${parsed.data.email}`;
-      window.open(inquireUrlWithMessage(waMessage), "_blank");
+      window.open(whatsappUrl(waMessage, profile?.whatsapp_number ?? undefined), "_blank");
       toast.success("Inquiry sent — we'll follow up shortly.");
       form.reset();
+    } catch (err) {
+      console.error("Inquiry submission failed:", err);
+      toast.error(
+        err instanceof Error ? `Failed: ${err.message}` : "Something went wrong. Please try WhatsApp instead.",
+      );
     } finally {
       setPending(false);
     }
@@ -122,10 +128,4 @@ function Field({
       />
     </div>
   );
-}
-
-function inquireUrlWithMessage(message: string) {
-  const url = new URL(inquireUrl("_", "_"));
-  url.searchParams.set("text", message);
-  return url.toString();
 }

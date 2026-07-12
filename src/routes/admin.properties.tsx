@@ -1,22 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { Pencil, Plus, Star, Trash2, X, Upload, GripVertical } from "lucide-react";
+import { useState } from "react";
+import { Pencil, Plus, Star, Trash2, X, Upload, Loader2, GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { slugify, type PropertyInput } from "@/lib/admin-store";
+import { uploadImage } from "@/lib/upload-image";
 import {
-  addAmenity,
-  createProperty,
-  deleteProperty,
-  slugify,
-  togglePropertyFeatured,
-  updateProperty,
-  useAdminAmenities,
-  useAdminProperties,
-  type PropertyInput,
-} from "@/lib/admin-store";
+  useAddAmenity,
+  useAmenities,
+  useCreateProperty,
+  useDeleteProperty,
+  useProperties,
+  useToggleFeatured,
+  useUpdateProperty,
+} from "@/hooks/useProperties";
 import type {
   ListingType,
   PricePeriod,
@@ -37,8 +37,12 @@ export const Route = createFileRoute("/admin/properties")({
 });
 
 function PropertiesAdmin() {
-  const properties = useAdminProperties();
+  const { data: properties, isLoading } = useProperties();
+  const toggleFeatured = useToggleFeatured();
+  const deleteProperty = useDeleteProperty();
   const [editing, setEditing] = useState<Property | "new" | null>(null);
+
+  const list = properties ?? [];
 
   return (
     <AdminLayout
@@ -50,85 +54,100 @@ function PropertiesAdmin() {
         </Button>
       }
     >
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3 text-left">Title</th>
-                <th className="px-4 py-3 text-left">Category</th>
-                <th className="px-4 py-3 text-left">Type</th>
-                <th className="px-4 py-3 text-left">Status</th>
-                <th className="px-4 py-3 text-left">Price</th>
-                <th className="px-4 py-3 text-center">Featured</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {properties.map((p) => (
-                <tr key={p.id} className="hover:bg-muted/30">
-                  <td className="px-4 py-3">
-                    <div className="font-medium">{p.title}</div>
-                    <div className="text-xs text-muted-foreground">{p.location_area}</div>
-                  </td>
-                  <td className="px-4 py-3 capitalize">{p.category}</td>
-                  <td className="px-4 py-3 capitalize">{p.listing_type}</td>
-                  <td className="px-4 py-3">
-                    <span className="rounded-full bg-muted px-2 py-0.5 text-xs capitalize">
-                      {p.status.replace(/_/g, " ")}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap">{formatPrice(p)}</td>
-                  <td className="px-4 py-3 text-center">
-                    <button
-                      onClick={() => togglePropertyFeatured(p.id)}
-                      aria-label="Toggle featured"
-                      className="rounded-full p-1 hover:bg-muted"
-                    >
-                      <Star
-                        className={
-                          "size-4 " +
-                          (p.featured ? "fill-brand text-brand" : "text-muted-foreground")
-                        }
-                      />
-                    </button>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex justify-end gap-1">
-                      <button
-                        onClick={() => setEditing(p)}
-                        className="rounded-md p-2 hover:bg-muted"
-                        aria-label="Edit"
-                      >
-                        <Pencil className="size-4" />
-                      </button>
-                      <button
-                        onClick={() => {
-                          if (confirm(`Delete "${p.title}"?`)) {
-                            deleteProperty(p.id);
-                            toast.success("Property deleted.");
-                          }
-                        }}
-                        className="rounded-md p-2 text-destructive hover:bg-destructive/10"
-                        aria-label="Delete"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {properties.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
-                    No properties yet. Click "Add Property" to create one.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+      {isLoading ? (
+        <div className="grid h-40 place-items-center text-muted-foreground">
+          <Loader2 className="size-5 animate-spin" />
         </div>
-      </div>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3 text-left">Title</th>
+                  <th className="px-4 py-3 text-left">Category</th>
+                  <th className="px-4 py-3 text-left">Type</th>
+                  <th className="px-4 py-3 text-left">Status</th>
+                  <th className="px-4 py-3 text-left">Price</th>
+                  <th className="px-4 py-3 text-center">Featured</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {list.map((p) => (
+                  <tr key={p.id} className="hover:bg-muted/30">
+                    <td className="px-4 py-3">
+                      <div className="font-medium">{p.title}</div>
+                      <div className="text-xs text-muted-foreground">{p.location_area}</div>
+                    </td>
+                    <td className="px-4 py-3 capitalize">{p.category}</td>
+                    <td className="px-4 py-3 capitalize">{p.listing_type}</td>
+                    <td className="px-4 py-3">
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-xs capitalize">
+                        {p.status.replace(/_/g, " ")}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">{formatPrice(p)}</td>
+                    <td className="px-4 py-3 text-center">
+                      <button
+                        onClick={() =>
+                          toggleFeatured.mutate(
+                            { id: p.id, featured: !p.featured },
+                            {
+                              onError: () => toast.error("Failed to update featured flag."),
+                            },
+                          )
+                        }
+                        aria-label="Toggle featured"
+                        className="rounded-full p-1 hover:bg-muted"
+                      >
+                        <Star
+                          className={
+                            "size-4 " +
+                            (p.featured ? "fill-brand text-brand" : "text-muted-foreground")
+                          }
+                        />
+                      </button>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-1">
+                        <button
+                          onClick={() => setEditing(p)}
+                          className="rounded-md p-2 hover:bg-muted"
+                          aria-label="Edit"
+                        >
+                          <Pencil className="size-4" />
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (confirm(`Delete "${p.title}"?`)) {
+                              deleteProperty.mutate(p.id, {
+                                onSuccess: () => toast.success("Property deleted."),
+                                onError: () => toast.error("Failed to delete property."),
+                              });
+                            }
+                          }}
+                          className="rounded-md p-2 text-destructive hover:bg-destructive/10"
+                          aria-label="Delete"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {list.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
+                      No properties yet. Click "Add Property" to create one.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {editing && (
         <PropertyFormModal
@@ -155,7 +174,12 @@ const STATUSES: PropertyStatus[] = [
 ];
 const PERIODS: (PricePeriod | "none")[] = ["none", "monthly", "annually", "per_sqm"];
 
-type FormImage = { image_url: string; is_cover: boolean; sort_order: number };
+type FormImage = {
+  image_url: string; // remote URL (existing) or local blob preview (pending upload)
+  is_cover: boolean;
+  sort_order: number;
+  file?: File; // present only for newly added, not-yet-uploaded images
+};
 
 function PropertyFormModal({
   initial,
@@ -164,7 +188,13 @@ function PropertyFormModal({
   initial: Property | null;
   onClose: () => void;
 }) {
-  const amenities = useAdminAmenities();
+  const { data: amenities } = useAmenities();
+  const addAmenity = useAddAmenity();
+  const createProperty = useCreateProperty();
+  const updateProperty = useUpdateProperty();
+
+  const amenityList = amenities ?? [];
+
   const [title, setTitle] = useState(initial?.title ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [slugDirty, setSlugDirty] = useState(!!initial);
@@ -205,6 +235,7 @@ function PropertyFormModal({
     initial?.amenities.map((a) => a.id) ?? [],
   );
   const [newAmenity, setNewAmenity] = useState("");
+  const [saving, setSaving] = useState(false);
 
   function onTitleChange(v: string) {
     setTitle(v);
@@ -213,26 +244,18 @@ function PropertyFormModal({
 
   function handleFiles(files: FileList | null) {
     if (!files) return;
-    const readers = Array.from(files).map(
-      (f) =>
-        new Promise<string>((resolve) => {
-          const r = new FileReader();
-          r.onload = () => resolve(String(r.result));
-          r.readAsDataURL(f);
-        }),
-    );
-    Promise.all(readers).then((urls) => {
-      setImages((prev) => {
-        const next = [...prev];
-        urls.forEach((url) => {
-          next.push({
-            image_url: url,
-            is_cover: next.length === 0,
-            sort_order: next.length,
-          });
+    const picked = Array.from(files);
+    setImages((prev) => {
+      const next = [...prev];
+      picked.forEach((file) => {
+        next.push({
+          image_url: URL.createObjectURL(file),
+          is_cover: next.length === 0,
+          sort_order: next.length,
+          file,
         });
-        return next;
       });
+      return next;
     });
   }
 
@@ -264,11 +287,15 @@ function PropertyFormModal({
     );
   }
 
-  function handleAddAmenity() {
+  async function handleAddAmenity() {
     if (!newAmenity.trim()) return;
-    const a = addAmenity(newAmenity);
-    setSelectedAmenities((prev) => (prev.includes(a.id) ? prev : [...prev, a.id]));
-    setNewAmenity("");
+    try {
+      const a = await addAmenity.mutateAsync(newAmenity);
+      setSelectedAmenities((prev) => (prev.includes(a.id) ? prev : [...prev, a.id]));
+      setNewAmenity("");
+    } catch {
+      toast.error("Failed to add amenity.");
+    }
   }
 
   function toNum(v: string): number | null {
@@ -277,48 +304,64 @@ function PropertyFormModal({
     return isNaN(n) ? null : n;
   }
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim() || !slug.trim()) {
       toast.error("Title and slug are required.");
       return;
     }
-    const payload: PropertyInput = {
-      title: title.trim(),
-      slug: slug.trim(),
-      description,
-      category,
-      listing_type: listingType,
-      status,
-      price: Number(price) || 0,
-      price_currency: currency || "NGN",
-      price_period: period === "none" ? null : period,
-      bedrooms: toNum(bedrooms),
-      bathrooms: toNum(bathrooms),
-      land_size: toNum(landSize),
-      building_size: toNum(buildingSize),
-      built_up_area: builtUpArea || null,
-      dimensions: dimensions || null,
-      carpet_area: carpetArea || null,
-      built_year: builtYear || null,
-      balcony_count: toNum(balconyCount),
-      parking_info: parkingInfo || null,
-      location_state: locationState,
-      location_city: locationCity,
-      location_area: locationArea,
-      full_address: fullAddress,
-      featured,
-      images: images.map((im, i) => ({ ...im, sort_order: i })),
-      amenity_ids: selectedAmenities,
-    };
-    if (initial) {
-      updateProperty(initial.id, payload);
-      toast.success("Property updated.");
-    } else {
-      createProperty(payload);
-      toast.success("Property created.");
+    setSaving(true);
+    try {
+      // Upload any newly-added local files; keep existing remote URLs as-is.
+      const uploadedImages = await Promise.all(
+        images.map(async (im, idx) => {
+          const url = im.file ? await uploadImage(im.file, "properties") : im.image_url;
+          return { image_url: url, is_cover: im.is_cover, sort_order: idx };
+        }),
+      );
+
+      const payload: PropertyInput = {
+        title: title.trim(),
+        slug: slug.trim(),
+        description,
+        category,
+        listing_type: listingType,
+        status,
+        price: Number(price) || 0,
+        price_currency: currency || "NGN",
+        price_period: period === "none" ? null : period,
+        bedrooms: toNum(bedrooms),
+        bathrooms: toNum(bathrooms),
+        land_size: toNum(landSize),
+        building_size: toNum(buildingSize),
+        built_up_area: builtUpArea || null,
+        dimensions: dimensions || null,
+        carpet_area: carpetArea || null,
+        built_year: builtYear || null,
+        balcony_count: toNum(balconyCount),
+        parking_info: parkingInfo || null,
+        location_state: locationState,
+        location_city: locationCity,
+        location_area: locationArea,
+        full_address: fullAddress,
+        featured,
+        images: uploadedImages,
+        amenity_ids: selectedAmenities,
+      };
+
+      if (initial) {
+        await updateProperty.mutateAsync({ id: initial.id, input: payload });
+        toast.success("Property updated.");
+      } else {
+        await createProperty.mutateAsync(payload);
+        toast.success("Property created.");
+      }
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save property.");
+    } finally {
+      setSaving(false);
     }
-    onClose();
   }
 
   return (
@@ -546,7 +589,7 @@ function PropertyFormModal({
                       className="size-14 rounded object-cover"
                     />
                     <div className="flex-1 truncate text-xs text-muted-foreground">
-                      Sort {im.sort_order}
+                      {im.file ? "Pending upload" : "Uploaded"} · Sort {im.sort_order}
                     </div>
                     <button
                       type="button"
@@ -576,7 +619,7 @@ function PropertyFormModal({
 
           <Section title="Amenities">
             <div className="flex flex-wrap gap-2">
-              {amenities.map((a) => {
+              {amenityList.map((a) => {
                 const on = selectedAmenities.includes(a.id);
                 return (
                   <button
@@ -625,10 +668,13 @@ function PropertyFormModal({
           </div>
 
           <div className="flex justify-end gap-2 border-t border-border pt-4">
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
               Cancel
             </Button>
-            <Button type="submit">{initial ? "Save changes" : "Create property"}</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+              {initial ? "Save changes" : "Create property"}
+            </Button>
           </div>
         </form>
       </div>

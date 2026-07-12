@@ -1,23 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Pencil, Plus, Trash2, X, Upload, MessageSquare } from "lucide-react";
+import { Pencil, Plus, Trash2, X, Upload, MessageSquare, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { slugify } from "@/lib/admin-store";
+import { uploadImage } from "@/lib/upload-image";
 import {
-  BLOG_CATEGORIES,
-  createBlogPost,
-  deleteBlogPost,
-  deleteComment,
-  slugify,
-  updateBlogPost,
-  useAdminBlogPosts,
   useAdminComments,
+  useBlogPosts,
+  useCreatePost,
+  useDeleteComment,
+  useDeletePost,
+  useUpdatePost,
   type BlogPostInput,
-} from "@/lib/admin-store";
-import type { BlogCategory, BlogPost } from "@/lib/blog";
+} from "@/hooks/useBlog";
+import { BLOG_CATEGORIES, type BlogCategory, type BlogPost } from "@/lib/blog";
 
 export const Route = createFileRoute("/admin/blog")({
   head: () => ({
@@ -30,10 +30,14 @@ export const Route = createFileRoute("/admin/blog")({
 });
 
 function BlogAdmin() {
-  const posts = useAdminBlogPosts();
-  const comments = useAdminComments();
+  const { data: posts, isLoading } = useBlogPosts();
+  const { data: comments } = useAdminComments();
+  const deletePost = useDeletePost();
   const [editing, setEditing] = useState<BlogPost | "new" | null>(null);
   const [viewingComments, setViewingComments] = useState<BlogPost | null>(null);
+
+  const list = posts ?? [];
+  const allComments = comments ?? [];
 
   return (
     <AdminLayout
@@ -45,83 +49,91 @@ function BlogAdmin() {
         </Button>
       }
     >
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3 text-left">Title</th>
-                <th className="px-4 py-3 text-left">Category</th>
-                <th className="px-4 py-3 text-left">Date</th>
-                <th className="px-4 py-3 text-center">Comments</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {posts.map((p) => {
-                const count = comments.filter((c) => c.post_id === p.id).length;
-                return (
-                  <tr key={p.id} className="hover:bg-muted/30">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={p.cover_image_url}
-                          alt=""
-                          className="size-10 rounded object-cover"
-                        />
-                        <div>
-                          <div className="font-medium">{p.title}</div>
-                          <div className="text-xs text-muted-foreground">{p.slug}</div>
+      {isLoading ? (
+        <div className="grid h-40 place-items-center text-muted-foreground">
+          <Loader2 className="size-5 animate-spin" />
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3 text-left">Title</th>
+                  <th className="px-4 py-3 text-left">Category</th>
+                  <th className="px-4 py-3 text-left">Date</th>
+                  <th className="px-4 py-3 text-center">Comments</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {list.map((p) => {
+                  const count = allComments.filter((c) => c.post_id === p.id).length;
+                  return (
+                    <tr key={p.id} className="hover:bg-muted/30">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={p.cover_image_url}
+                            alt=""
+                            className="size-10 rounded object-cover"
+                          />
+                          <div>
+                            <div className="font-medium">{p.title}</div>
+                            <div className="text-xs text-muted-foreground">{p.slug}</div>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-xs">{p.category}</td>
-                    <td className="px-4 py-3 text-xs text-muted-foreground">{p.date}</td>
-                    <td className="px-4 py-3 text-center">
-                      <button
-                        onClick={() => setViewingComments(p)}
-                        className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs hover:bg-muted/70"
-                      >
-                        <MessageSquare className="size-3" /> {count}
-                      </button>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-1">
+                      </td>
+                      <td className="px-4 py-3 text-xs">{p.category}</td>
+                      <td className="px-4 py-3 text-xs text-muted-foreground">{p.date}</td>
+                      <td className="px-4 py-3 text-center">
                         <button
-                          onClick={() => setEditing(p)}
-                          className="rounded-md p-2 hover:bg-muted"
-                          aria-label="Edit"
+                          onClick={() => setViewingComments(p)}
+                          className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs hover:bg-muted/70"
                         >
-                          <Pencil className="size-4" />
+                          <MessageSquare className="size-3" /> {count}
                         </button>
-                        <button
-                          onClick={() => {
-                            if (confirm(`Delete "${p.title}"?`)) {
-                              deleteBlogPost(p.id);
-                              toast.success("Post deleted.");
-                            }
-                          }}
-                          className="rounded-md p-2 text-destructive hover:bg-destructive/10"
-                          aria-label="Delete"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
-                      </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex justify-end gap-1">
+                          <button
+                            onClick={() => setEditing(p)}
+                            className="rounded-md p-2 hover:bg-muted"
+                            aria-label="Edit"
+                          >
+                            <Pencil className="size-4" />
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (confirm(`Delete "${p.title}"?`)) {
+                                deletePost.mutate(p.id, {
+                                  onSuccess: () => toast.success("Post deleted."),
+                                  onError: () => toast.error("Failed to delete post."),
+                                });
+                              }
+                            }}
+                            className="rounded-md p-2 text-destructive hover:bg-destructive/10"
+                            aria-label="Delete"
+                          >
+                            <Trash2 className="size-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {list.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
+                      No blog posts yet.
                     </td>
                   </tr>
-                );
-              })}
-              {posts.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
-                    No blog posts yet.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
 
       {editing && (
         <BlogFormModal
@@ -131,7 +143,11 @@ function BlogAdmin() {
       )}
 
       {viewingComments && (
-        <CommentsModal post={viewingComments} onClose={() => setViewingComments(null)} />
+        <CommentsModal
+          post={viewingComments}
+          comments={allComments.filter((c) => c.post_id === viewingComments.id)}
+          onClose={() => setViewingComments(null)}
+        />
       )}
     </AdminLayout>
   );
@@ -144,24 +160,20 @@ function BlogFormModal({
   initial: BlogPost | null;
   onClose: () => void;
 }) {
+  const createPost = useCreatePost();
+  const updatePost = useUpdatePost();
+
   const [title, setTitle] = useState(initial?.title ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [slugDirty, setSlugDirty] = useState(!!initial);
   const [cover, setCover] = useState(initial?.cover_image_url ?? "");
+  const [coverFile, setCoverFile] = useState<File | null>(null);
   const [excerpt, setExcerpt] = useState(initial?.excerpt ?? "");
   const [content, setContent] = useState(initial?.content ?? "");
   const [category, setCategory] = useState<BlogCategory>(
     initial?.category ?? BLOG_CATEGORIES[0],
   );
-  const [pullQuote, setPullQuote] = useState(initial?.pullQuote ?? "");
-  const [date, setDate] = useState(
-    initial?.date ??
-      new Date().toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-  );
+  const [saving, setSaving] = useState(false);
 
   function onTitleChange(v: string) {
     setTitle(v);
@@ -170,35 +182,42 @@ function BlogFormModal({
 
   function onCoverUpload(f: File | undefined) {
     if (!f) return;
-    const r = new FileReader();
-    r.onload = () => setCover(String(r.result));
-    r.readAsDataURL(f);
+    setCoverFile(f);
+    setCover(URL.createObjectURL(f));
   }
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim() || !slug.trim()) {
       toast.error("Title and slug are required.");
       return;
     }
-    const payload: BlogPostInput = {
-      title: title.trim(),
-      slug: slug.trim(),
-      cover_image_url: cover,
-      excerpt,
-      content,
-      category,
-      date,
-      pullQuote: pullQuote || undefined,
-    };
-    if (initial) {
-      updateBlogPost(initial.id, payload);
-      toast.success("Post updated.");
-    } else {
-      createBlogPost(payload);
-      toast.success("Post created.");
+    setSaving(true);
+    try {
+      const coverUrl = coverFile ? await uploadImage(coverFile, "blog") : cover;
+
+      const payload: BlogPostInput = {
+        title: title.trim(),
+        slug: slug.trim(),
+        cover_image_url: coverUrl,
+        excerpt,
+        content,
+        category,
+      };
+
+      if (initial) {
+        await updatePost.mutateAsync({ id: initial.id, input: payload });
+        toast.success("Post updated.");
+      } else {
+        await createPost.mutateAsync(payload);
+        toast.success("Post created.");
+      }
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save post.");
+    } finally {
+      setSaving(false);
     }
-    onClose();
   }
 
   return (
@@ -265,10 +284,6 @@ function BlogFormModal({
                 ))}
               </select>
             </div>
-            <div className="space-y-1.5">
-              <Label>Date</Label>
-              <Input value={date} onChange={(e) => setDate(e.target.value)} />
-            </div>
           </div>
 
           <div className="space-y-1.5">
@@ -282,7 +297,7 @@ function BlogFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <Label>Content (Markdown — paragraphs separated by blank lines)</Label>
+            <Label>Content (paragraphs separated by blank lines)</Label>
             <textarea
               rows={12}
               value={content}
@@ -291,16 +306,14 @@ function BlogFormModal({
             />
           </div>
 
-          <div className="space-y-1.5">
-            <Label>Pull quote (optional)</Label>
-            <Input value={pullQuote} onChange={(e) => setPullQuote(e.target.value)} />
-          </div>
-
           <div className="flex justify-end gap-2 border-t border-border pt-4">
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
               Cancel
             </Button>
-            <Button type="submit">{initial ? "Save changes" : "Create post"}</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+              {initial ? "Save changes" : "Create post"}
+            </Button>
           </div>
         </form>
       </div>
@@ -308,8 +321,16 @@ function BlogFormModal({
   );
 }
 
-function CommentsModal({ post, onClose }: { post: BlogPost; onClose: () => void }) {
-  const comments = useAdminComments().filter((c) => c.post_id === post.id);
+function CommentsModal({
+  post,
+  comments,
+  onClose,
+}: {
+  post: BlogPost;
+  comments: any[];
+  onClose: () => void;
+}) {
+  const deleteComment = useDeleteComment();
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4">
       <div className="my-8 w-full max-w-2xl rounded-2xl bg-background shadow-xl">
@@ -337,8 +358,10 @@ function CommentsModal({ post, onClose }: { post: BlogPost; onClose: () => void 
                   <button
                     onClick={() => {
                       if (confirm("Delete this comment?")) {
-                        deleteComment(c.id);
-                        toast.success("Comment deleted.");
+                        deleteComment.mutate(c.id, {
+                          onSuccess: () => toast.success("Comment deleted."),
+                          onError: () => toast.error("Failed to delete comment."),
+                        });
                       }
                     }}
                     className="rounded-md p-2 text-destructive hover:bg-destructive/10"

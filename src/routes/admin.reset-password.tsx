@@ -2,11 +2,11 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-// UI-only for now.
 import { AuthShell } from "@/components/admin/AuthShell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin/reset-password")({
   head: () => ({
@@ -28,8 +28,36 @@ function ResetPassword() {
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    // UI-only — skip session check.
-    setChecking(false);
+    let settled = false;
+
+    // Supabase parses the recovery tokens from the URL hash automatically
+    // and fires this event once the session is established.
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY" || session) {
+        settled = true;
+        setChecking(false);
+      }
+    });
+
+    // In case the event already fired before this listener attached.
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) {
+        settled = true;
+        setChecking(false);
+      }
+    });
+
+    const timeout = setTimeout(() => {
+      if (!settled) {
+        toast.error("Your reset link is invalid or has expired. Please start over.");
+        navigate({ to: "/admin/forgot-password", replace: true });
+      }
+    }, 4000);
+
+    return () => {
+      listener.subscription.unsubscribe();
+      clearTimeout(timeout);
+    };
   }, [navigate]);
 
   async function onSubmit(e: React.FormEvent) {
@@ -43,9 +71,15 @@ function ResetPassword() {
       return;
     }
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 400));
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) {
+      setLoading(false);
+      toast.error(error.message);
+      return;
+    }
+    await supabase.auth.signOut();
     setLoading(false);
-    toast.success("Password updated (demo)");
+    toast.success("Password updated. Please sign in.");
     navigate({ to: "/admin/login" });
   }
 

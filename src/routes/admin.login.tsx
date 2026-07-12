@@ -2,13 +2,11 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-// Auth is UI-only for now — real Supabase wiring lands after this app is
-// migrated to our external Supabase project.
 import { AuthShell } from "@/components/admin/AuthShell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { setAdminSession } from "@/lib/admin-store";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin/login")({
   head: () => ({
@@ -30,10 +28,13 @@ function AdminLogin() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 400));
-    setAdminSession();
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
-    toast.success("Signed in (UI-only stub).");
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Signed in.");
     navigate({ to: "/admin" });
   }
 
@@ -43,7 +44,6 @@ function AdminLogin() {
       <p className="mt-2 text-sm text-muted-foreground">
         Restricted access. Sign in with your administrator credentials.
       </p>
-
       <form onSubmit={onSubmit} className="mt-8 space-y-5">
         <div className="space-y-2">
           <Label htmlFor="email">Email Address</Label>
@@ -57,7 +57,6 @@ function AdminLogin() {
             className="h-12 rounded-full px-5"
           />
         </div>
-
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
           <div className="relative">
@@ -80,21 +79,12 @@ function AdminLogin() {
             </button>
           </div>
         </div>
-
         <div className="flex items-center justify-end">
-          <Link
-            to="/admin/forgot-password"
-            className="text-sm font-medium text-foreground hover:text-brand"
-          >
+          <Link to="/admin/forgot-password" className="text-sm font-medium text-foreground hover:text-brand">
             Forgot Password
           </Link>
         </div>
-
-        <Button
-          type="submit"
-          disabled={loading}
-          className="h-12 w-full rounded-full bg-ink text-ink-foreground hover:bg-ink/90"
-        >
+        <Button type="submit" disabled={loading} className="h-12 w-full rounded-full bg-ink text-ink-foreground hover:bg-ink/90">
           {loading ? <Loader2 className="animate-spin" size={18} /> : "Login"}
         </Button>
       </form>

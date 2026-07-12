@@ -6,12 +6,11 @@ import {
   displaySizeSqm,
   formatPrice,
   galleryImages,
-  getPropertyById,
-  getSimilarProperties,
   locationLabel,
   type Property,
   type PropertyStatus,
 } from "@/lib/data";
+import { propertyBySlugQueryOptions, similarPropertiesQueryOptions } from "@/hooks/useProperties";
 import { inquireUrl } from "@/lib/whatsapp";
 import { PropertyInquiryForm } from "@/components/property/PropertyInquiryForm";
 import { PropertyCard } from "@/components/property/PropertyCard";
@@ -36,11 +35,16 @@ const STATUS_STYLES: Record<PropertyStatus, string> = {
   reserved: "bg-status-reserved text-black/80",
 };
 
-export const Route = createFileRoute("/properties/$id")({
-  loader: ({ params }) => {
-    const property = getPropertyById(params.id);
+export const Route = createFileRoute("/properties/$slug")({
+  loader: async ({ params, context }) => {
+    const property = await context.queryClient.ensureQueryData(
+      propertyBySlugQueryOptions(params.slug),
+    );
     if (!property) throw notFound();
-    return { property, similar: getSimilarProperties(params.id, 2) };
+    const similar = await context.queryClient.ensureQueryData(
+      similarPropertiesQueryOptions(property.category, property.id, 2),
+    );
+    return { property, similar };
   },
   head: ({ loaderData }) => ({
     meta: loaderData

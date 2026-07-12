@@ -7,75 +7,328 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "14.5"
   }
   public: {
     Tables: {
-      blog_comments: {
+      properties: {
         Row: {
-          created_at: string
-          email: string
           id: string
-          message: string
-          name: string
-          post_slug: string
-          post_title: string
+          title: string
+          slug: string
+          description: string | null
+          category: string
+          listing_type: string
+          status: string
+          price: number
+          price_currency: string
+          price_period: string | null
+          bedrooms: number | null
+          bathrooms: number | null
+          land_size: number | null
+          building_size: number | null
+          built_up_area: string | null
+          dimensions: string | null
+          carpet_area: string | null
+          built_year: number | null
+          balcony_count: number | null
+          parking_info: string | null
+          location_state: string
+          location_city: string | null
+          location_area: string | null
+          full_address: string | null
+          latitude: number | null
+          longitude: number | null
+          featured: boolean
+          created_at: string
+          updated_at: string
         }
         Insert: {
-          created_at?: string
-          email: string
           id?: string
-          message: string
-          name: string
-          post_slug: string
-          post_title: string
+          title: string
+          slug: string
+          description?: string | null
+          category: string
+          listing_type: string
+          status?: string
+          price: number
+          price_currency?: string
+          price_period?: string | null
+          bedrooms?: number | null
+          bathrooms?: number | null
+          land_size?: number | null
+          building_size?: number | null
+          built_up_area?: string | null
+          dimensions?: string | null
+          carpet_area?: string | null
+          built_year?: number | null
+          balcony_count?: number | null
+          parking_info?: string | null
+          location_state: string
+          location_city?: string | null
+          location_area?: string | null
+          full_address?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          featured?: boolean
+          created_at?: string
+          updated_at?: string
         }
         Update: {
-          created_at?: string
-          email?: string
           id?: string
-          message?: string
-          name?: string
-          post_slug?: string
-          post_title?: string
+          title?: string
+          slug?: string
+          description?: string | null
+          category?: string
+          listing_type?: string
+          status?: string
+          price?: number
+          price_currency?: string
+          price_period?: string | null
+          bedrooms?: number | null
+          bathrooms?: number | null
+          land_size?: number | null
+          building_size?: number | null
+          built_up_area?: string | null
+          dimensions?: string | null
+          carpet_area?: string | null
+          built_year?: number | null
+          balcony_count?: number | null
+          parking_info?: string | null
+          location_state?: string
+          location_city?: string | null
+          location_area?: string | null
+          full_address?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          featured?: boolean
+          created_at?: string
+          updated_at?: string
         }
         Relationships: []
       }
-      property_inquiries: {
+      property_images: {
         Row: {
-          created_at: string
-          email: string
           id: string
-          message: string
-          name: string
-          phone: string
           property_id: string
-          property_title: string
+          image_url: string
+          is_cover: boolean
+          sort_order: number
         }
         Insert: {
-          created_at?: string
-          email: string
           id?: string
-          message: string
-          name: string
-          phone: string
           property_id: string
-          property_title: string
+          image_url: string
+          is_cover?: boolean
+          sort_order?: number
         }
         Update: {
-          created_at?: string
-          email?: string
           id?: string
-          message?: string
-          name?: string
-          phone?: string
           property_id?: string
-          property_title?: string
+          image_url?: string
+          is_cover?: boolean
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_images_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      amenities: {
+        Row: {
+          id: string
+          name: string
+        }
+        Insert: {
+          id?: string
+          name: string
+        }
+        Update: {
+          id?: string
+          name?: string
         }
         Relationships: []
+      }
+      property_amenities: {
+        Row: {
+          property_id: string
+          amenity_id: string
+        }
+        Insert: {
+          property_id: string
+          amenity_id: string
+        }
+        Update: {
+          property_id?: string
+          amenity_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_amenities_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "property_amenities_amenity_id_fkey"
+            columns: ["amenity_id"]
+            isOneToOne: false
+            referencedRelation: "amenities"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      inquiries: {
+        Row: {
+          id: string
+          property_id: string | null
+          name: string
+          phone: string | null
+          email: string | null
+          message: string | null
+          source: string
+          status: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          property_id?: string | null
+          name: string
+          phone?: string | null
+          email?: string | null
+          message?: string | null
+          source?: string
+          status?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          property_id?: string | null
+          name?: string
+          phone?: string | null
+          email?: string | null
+          message?: string | null
+          source?: string
+          status?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inquiries_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      company_profile: {
+        Row: {
+          id: string
+          name: string
+          logo_url: string | null
+          phone: string | null
+          whatsapp_number: string | null
+          email: string | null
+          bio: string | null
+          photo_url: string | null
+        }
+        Insert: {
+          id?: string
+          name?: string
+          logo_url?: string | null
+          phone?: string | null
+          whatsapp_number?: string | null
+          email?: string | null
+          bio?: string | null
+          photo_url?: string | null
+        }
+        Update: {
+          id?: string
+          name?: string
+          logo_url?: string | null
+          phone?: string | null
+          whatsapp_number?: string | null
+          email?: string | null
+          bio?: string | null
+          photo_url?: string | null
+        }
+        Relationships: []
+      }
+      blog_posts: {
+        Row: {
+          id: string
+          title: string
+          slug: string
+          cover_image_url: string | null
+          excerpt: string | null
+          content: string | null
+          category: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          title: string
+          slug: string
+          cover_image_url?: string | null
+          excerpt?: string | null
+          content?: string | null
+          category?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          title?: string
+          slug?: string
+          cover_image_url?: string | null
+          excerpt?: string | null
+          content?: string | null
+          category?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      blog_comments: {
+        Row: {
+          id: string
+          post_id: string
+          name: string
+          email: string | null
+          message: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          post_id: string
+          name: string
+          email?: string | null
+          message: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          post_id?: string
+          name?: string
+          email?: string | null
+          message?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_comments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          }
+        ]
       }
     }
     Views: {

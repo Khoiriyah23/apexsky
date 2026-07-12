@@ -17,9 +17,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as PropertiesIndexRouteImport } from './routes/properties.index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
-import { Route as PropertiesIdRouteImport } from './routes/properties.$id'
+import { Route as PropertiesSlugRouteImport } from './routes/properties.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
-import { Route as AdminVerifyOtpRouteImport } from './routes/admin.verify-otp'
 import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-password'
 import { Route as AdminPropertiesRouteImport } from './routes/admin.properties'
 import { Route as AdminProfileRouteImport } from './routes/admin.profile'
@@ -68,19 +67,14 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PropertiesIdRoute = PropertiesIdRouteImport.update({
-  id: '/properties/$id',
-  path: '/properties/$id',
+const PropertiesSlugRoute = PropertiesSlugRouteImport.update({
+  id: '/properties/$slug',
+  path: '/properties/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog/$slug',
   path: '/blog/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminVerifyOtpRoute = AdminVerifyOtpRouteImport.update({
-  id: '/admin/verify-otp',
-  path: '/admin/verify-otp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminResetPasswordRoute = AdminResetPasswordRouteImport.update({
@@ -132,9 +126,8 @@ export interface FileRoutesByFullPath {
   '/admin/profile': typeof AdminProfileRoute
   '/admin/properties': typeof AdminPropertiesRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
-  '/admin/verify-otp': typeof AdminVerifyOtpRoute
   '/blog/$slug': typeof BlogSlugRoute
-  '/properties/$id': typeof PropertiesIdRoute
+  '/properties/$slug': typeof PropertiesSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/properties/': typeof PropertiesIndexRoute
@@ -152,9 +145,8 @@ export interface FileRoutesByTo {
   '/admin/profile': typeof AdminProfileRoute
   '/admin/properties': typeof AdminPropertiesRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
-  '/admin/verify-otp': typeof AdminVerifyOtpRoute
   '/blog/$slug': typeof BlogSlugRoute
-  '/properties/$id': typeof PropertiesIdRoute
+  '/properties/$slug': typeof PropertiesSlugRoute
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
   '/properties': typeof PropertiesIndexRoute
@@ -173,9 +165,8 @@ export interface FileRoutesById {
   '/admin/profile': typeof AdminProfileRoute
   '/admin/properties': typeof AdminPropertiesRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
-  '/admin/verify-otp': typeof AdminVerifyOtpRoute
   '/blog/$slug': typeof BlogSlugRoute
-  '/properties/$id': typeof PropertiesIdRoute
+  '/properties/$slug': typeof PropertiesSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/properties/': typeof PropertiesIndexRoute
@@ -195,9 +186,8 @@ export interface FileRouteTypes {
     | '/admin/profile'
     | '/admin/properties'
     | '/admin/reset-password'
-    | '/admin/verify-otp'
     | '/blog/$slug'
-    | '/properties/$id'
+    | '/properties/$slug'
     | '/admin/'
     | '/blog/'
     | '/properties/'
@@ -215,9 +205,8 @@ export interface FileRouteTypes {
     | '/admin/profile'
     | '/admin/properties'
     | '/admin/reset-password'
-    | '/admin/verify-otp'
     | '/blog/$slug'
-    | '/properties/$id'
+    | '/properties/$slug'
     | '/admin'
     | '/blog'
     | '/properties'
@@ -235,9 +224,8 @@ export interface FileRouteTypes {
     | '/admin/profile'
     | '/admin/properties'
     | '/admin/reset-password'
-    | '/admin/verify-otp'
     | '/blog/$slug'
-    | '/properties/$id'
+    | '/properties/$slug'
     | '/admin/'
     | '/blog/'
     | '/properties/'
@@ -256,9 +244,8 @@ export interface RootRouteChildren {
   AdminProfileRoute: typeof AdminProfileRoute
   AdminPropertiesRoute: typeof AdminPropertiesRoute
   AdminResetPasswordRoute: typeof AdminResetPasswordRoute
-  AdminVerifyOtpRoute: typeof AdminVerifyOtpRoute
   BlogSlugRoute: typeof BlogSlugRoute
-  PropertiesIdRoute: typeof PropertiesIdRoute
+  PropertiesSlugRoute: typeof PropertiesSlugRoute
   AdminIndexRoute: typeof AdminIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   PropertiesIndexRoute: typeof PropertiesIndexRoute
@@ -322,11 +309,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/properties/$id': {
-      id: '/properties/$id'
-      path: '/properties/$id'
-      fullPath: '/properties/$id'
-      preLoaderRoute: typeof PropertiesIdRouteImport
+    '/properties/$slug': {
+      id: '/properties/$slug'
+      path: '/properties/$slug'
+      fullPath: '/properties/$slug'
+      preLoaderRoute: typeof PropertiesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/$slug': {
@@ -334,13 +321,6 @@ declare module '@tanstack/react-router' {
       path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/verify-otp': {
-      id: '/admin/verify-otp'
-      path: '/admin/verify-otp'
-      fullPath: '/admin/verify-otp'
-      preLoaderRoute: typeof AdminVerifyOtpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/reset-password': {
@@ -408,9 +388,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminProfileRoute: AdminProfileRoute,
   AdminPropertiesRoute: AdminPropertiesRoute,
   AdminResetPasswordRoute: AdminResetPasswordRoute,
-  AdminVerifyOtpRoute: AdminVerifyOtpRoute,
   BlogSlugRoute: BlogSlugRoute,
-  PropertiesIdRoute: PropertiesIdRoute,
+  PropertiesSlugRoute: PropertiesSlugRoute,
   AdminIndexRoute: AdminIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   PropertiesIndexRoute: PropertiesIndexRoute,

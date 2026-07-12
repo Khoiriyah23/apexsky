@@ -1,11 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Home, Inbox, Newspaper, CheckCircle2 } from "lucide-react";
+import { Home, Inbox, Newspaper, CheckCircle2, Loader2 } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import {
-  useAdminProperties,
-  useAdminInquiries,
-  useAdminBlogPosts,
-} from "@/lib/admin-store";
+import { useProperties } from "@/hooks/useProperties";
+import { useInquiriesList } from "@/hooks/useInquiries";
+import { useBlogPosts } from "@/hooks/useBlog";
 import type { PropertyStatus } from "@/lib/data";
 
 export const Route = createFileRoute("/admin/")({
@@ -27,27 +25,43 @@ const STATUS_LABELS: Record<PropertyStatus, string> = {
 };
 
 function AdminDashboard() {
-  const properties = useAdminProperties();
-  const inquiries = useAdminInquiries();
-  const posts = useAdminBlogPosts();
+  const { data: properties, isLoading: loadingProperties } = useProperties();
+  const { data: inquiries, isLoading: loadingInquiries } = useInquiriesList();
+  const { data: posts, isLoading: loadingPosts } = useBlogPosts();
 
-  const unread = inquiries.filter((i) => i.status === "new").length;
-  const byStatus = properties.reduce<Record<string, number>>((acc, p) => {
+  const isLoading = loadingProperties || loadingInquiries || loadingPosts;
+
+  const allProperties = properties ?? [];
+  const allInquiries = inquiries ?? [];
+  const allPosts = posts ?? [];
+
+  const unread = allInquiries.filter((i) => i.status === "new").length;
+  const byStatus = allProperties.reduce<Record<string, number>>((acc, p) => {
     acc[p.status] = (acc[p.status] ?? 0) + 1;
     return acc;
   }, {});
 
   const stats = [
-    { label: "Total Properties", value: properties.length, icon: Home, to: "/admin/properties" },
+    { label: "Total Properties", value: allProperties.length, icon: Home, to: "/admin/properties" },
     { label: "New Inquiries", value: unread, icon: Inbox, to: "/admin/inquiries" },
-    { label: "Blog Posts", value: posts.length, icon: Newspaper, to: "/admin/blog" },
+    { label: "Blog Posts", value: allPosts.length, icon: Newspaper, to: "/admin/blog" },
     {
       label: "Available Now",
-      value: properties.filter((p) => p.status === "available").length,
+      value: allProperties.filter((p) => p.status === "available").length,
       icon: CheckCircle2,
       to: "/admin/properties",
     },
   ];
+
+  if (isLoading) {
+    return (
+      <AdminLayout title="Dashboard" description="At-a-glance overview of your portfolio.">
+        <div className="grid h-40 place-items-center text-muted-foreground">
+          <Loader2 className="size-5 animate-spin" />
+        </div>
+      </AdminLayout>
+    );
+  }
 
   return (
     <AdminLayout title="Dashboard" description="At-a-glance overview of your portfolio.">
@@ -75,7 +89,7 @@ function AdminDashboard() {
           <ul className="mt-4 space-y-3">
             {(Object.keys(STATUS_LABELS) as PropertyStatus[]).map((s) => {
               const count = byStatus[s] ?? 0;
-              const pct = properties.length ? (count / properties.length) * 100 : 0;
+              const pct = allProperties.length ? (count / allProperties.length) * 100 : 0;
               return (
                 <li key={s}>
                   <div className="flex justify-between text-sm">
@@ -99,7 +113,7 @@ function AdminDashboard() {
             </Link>
           </div>
           <ul className="mt-4 divide-y divide-border">
-            {inquiries.slice(0, 5).map((i) => (
+            {allInquiries.slice(0, 5).map((i) => (
               <li key={i.id} className="flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <div className="truncate text-sm font-medium">{i.name}</div>
@@ -119,7 +133,7 @@ function AdminDashboard() {
                 </span>
               </li>
             ))}
-            {inquiries.length === 0 && (
+            {allInquiries.length === 0 && (
               <li className="py-3 text-sm text-muted-foreground">No inquiries yet.</li>
             )}
           </ul>

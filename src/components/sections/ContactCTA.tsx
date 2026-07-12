@@ -1,6 +1,11 @@
 import { ContactForm } from "@/components/contact/ContactForm";
+import { useCompanyProfile } from "@/hooks/useCompanyProfile";
+import { useCreateInquiry } from "@/hooks/useInquiries";
 
 export function ContactCTA() {
+  const { data: profile } = useCompanyProfile();
+  const createInquiry = useCreateInquiry();
+
   return (
     <section className="surface-ink py-20 md:py-28">
       <div className="container-page grid gap-10 md:grid-cols-2 md:gap-16">
@@ -14,7 +19,19 @@ export function ContactCTA() {
           </p>
         </div>
         <div>
-          <ContactForm />
+          <ContactForm
+            whatsappNumber={profile?.whatsapp_number ?? undefined}
+            onSubmit={async (values) => {
+              await createInquiry.mutateAsync({
+                property_id: null,
+                name: values.name,
+                phone: values.phone,
+                email: values.email,
+                message: values.message,
+                source: "contact_form",
+              });
+            }}
+          />
         </div>
       </div>
     </section>

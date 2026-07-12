@@ -1,20 +1,14 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import {
-  BLOG_POSTS,
-  contentParagraphs,
-  getCommentsForPost,
-  getPostBySlug,
-  type BlogComment,
-} from "@/lib/blog";
+import { contentParagraphs } from "@/lib/blog";
+import { postBySlugQueryOptions, useCommentsForPost } from "@/hooks/useBlog";
 import { BlogSidebar } from "@/components/blog/BlogSidebar";
 import { CommentForm } from "@/components/blog/CommentForm";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 
 export const Route = createFileRoute("/blog/$slug")({
-  loader: ({ params }) => {
-    const post = getPostBySlug(params.slug);
+  loader: async ({ params, context }) => {
+    const post = await context.queryClient.ensureQueryData(postBySlugQueryOptions(params.slug));
     if (!post) throw notFound();
     return { post };
   },
@@ -48,12 +42,8 @@ export const Route = createFileRoute("/blog/$slug")({
 
 function BlogDetail() {
   const { post } = Route.useLoaderData();
-  const [comments, setComments] = useState<BlogComment[]>([]);
+  const { data: comments = [] } = useCommentsForPost(post.id);
   const paragraphs = contentParagraphs(post);
-
-  useEffect(() => {
-    setComments(getCommentsForPost(post.id));
-  }, [post.id]);
 
   return (
     <>
@@ -139,10 +129,7 @@ function BlogDetail() {
               <section className="mt-12">
                 <h2 className="font-display text-2xl font-semibold">Leave a Reply</h2>
                 <div className="mt-6">
-                  <CommentForm
-                    postId={post.id}
-                    onPosted={(c) => setComments((prev) => [c, ...prev])}
-                  />
+                  <CommentForm postId={post.id} />
                 </div>
               </section>
             </div>
@@ -170,9 +157,6 @@ function PostNotFound() {
       >
         Back to blog
       </Link>
-      <div className="mt-4 text-xs text-muted-foreground">
-        {BLOG_POSTS.length} posts available.
-      </div>
     </div>
   );
 }

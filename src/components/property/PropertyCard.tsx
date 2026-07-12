@@ -9,7 +9,7 @@ import {
   type Property,
   type PropertyStatus,
 } from "@/lib/data";
-import { inquireUrl } from "@/lib/whatsapp";
+import { useQuickWhatsAppInquire } from "@/hooks/useQuickWhatsAppInquire";
 import { cn } from "@/lib/utils";
 
 const STATUS_LABEL: Record<PropertyStatus, string> = {
@@ -29,10 +29,16 @@ const STATUS_STYLES: Record<PropertyStatus, string> = {
 };
 
 export function PropertyCard({ property }: { property: Property }) {
-  const stop = (e: React.MouseEvent) => e.stopPropagation();
   const size = displaySizeSqm(property);
   const reduce = useReducedMotion();
   const isAvailable = property.status === "available";
+  const quickInquire = useQuickWhatsAppInquire();
+
+  function handleInquireClick(e: React.MouseEvent) {
+    e.stopPropagation();
+    e.preventDefault();
+    quickInquire(property);
+  }
 
   return (
     <motion.article
@@ -41,8 +47,8 @@ export function PropertyCard({ property }: { property: Property }) {
       className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm transition-shadow hover:shadow-xl focus-within:ring-2 focus-within:ring-foreground/40"
     >
       <Link
-        to="/properties/$id"
-        params={{ id: property.id }}
+        to="/properties/$slug"
+        params={{ slug: property.slug }}
         aria-label={`View details for ${property.title}`}
         className="absolute inset-0 z-10"
       >
@@ -105,15 +111,13 @@ export function PropertyCard({ property }: { property: Property }) {
             <div className="text-xs text-muted-foreground">Price</div>
             <div className="font-display text-lg font-semibold">{formatPrice(property)}</div>
           </div>
-          <a
-            href={inquireUrl(property.title, property.id)}
-            target="_blank"
-            rel="noreferrer"
-            onClick={stop}
+          <button
+            type="button"
+            onClick={handleInquireClick}
             className="tap relative z-20 inline-flex items-center gap-1.5 rounded-full bg-whatsapp px-3.5 py-2 text-xs font-medium text-whatsapp-foreground hover:opacity-90"
           >
             Inquire <ArrowUpRight className="size-3.5" />
-          </a>
+          </button>
         </div>
       </div>
     </motion.article>

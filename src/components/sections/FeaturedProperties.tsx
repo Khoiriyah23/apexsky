@@ -1,10 +1,12 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Loader2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { FEATURED_PROPERTIES } from "@/lib/data";
+import { useFeaturedProperties } from "@/hooks/useProperties";
 import { PropertyCard } from "@/components/property/PropertyCard";
 import { Reveal, RevealStagger, RevealItem } from "@/components/motion/Reveal";
 
 export function FeaturedProperties() {
+  const { data: properties, isLoading } = useFeaturedProperties();
+
   return (
     <section className="py-20 md:py-28">
       <div className="container-page">
@@ -27,13 +29,21 @@ export function FeaturedProperties() {
           </Link>
         </Reveal>
 
-        <RevealStagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURED_PROPERTIES.map((p) => (
-            <RevealItem key={p.id}>
-              <PropertyCard property={p} />
-            </RevealItem>
-          ))}
-        </RevealStagger>
+        {isLoading ? (
+          <div className="grid h-40 place-items-center text-muted-foreground">
+            <Loader2 className="size-5 animate-spin" />
+          </div>
+        ) : properties && properties.length > 0 ? (
+          <RevealStagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {properties.map((p) => (
+              <RevealItem key={p.id}>
+                <PropertyCard property={p} />
+              </RevealItem>
+            ))}
+          </RevealStagger>
+        ) : (
+          <p className="text-sm text-muted-foreground">No featured properties yet.</p>
+        )}
       </div>
     </section>
   );

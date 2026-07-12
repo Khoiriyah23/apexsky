@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Upload } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Upload, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { updateCompanyProfile, useAdminProfile } from "@/lib/admin-store";
+import { useCompanyProfile, useUpdateCompanyProfile } from "@/hooks/useCompanyProfile";
+import { uploadImage } from "@/lib/upload-image";
 
 export const Route = createFileRoute("/admin/profile")({
   head: () => ({
@@ -19,34 +20,79 @@ export const Route = createFileRoute("/admin/profile")({
 });
 
 function ProfileAdmin() {
-  const profile = useAdminProfile();
-  const [name, setName] = useState(profile.name);
-  const [logo, setLogo] = useState(profile.logo_url ?? "");
-  const [phone, setPhone] = useState(profile.phone);
-  const [whatsapp, setWhatsapp] = useState(profile.whatsapp_number);
-  const [email, setEmail] = useState(profile.email);
-  const [bio, setBio] = useState(profile.bio);
-  const [photo, setPhoto] = useState(profile.photo_url ?? "");
+  const { data: profile, isLoading } = useCompanyProfile();
+  const updateProfile = useUpdateCompanyProfile();
 
-  function readFile(f: File | undefined, setter: (s: string) => void) {
+  const [name, setName] = useState("");
+  const [logo, setLogo] = useState("");
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [phone, setPhone] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [email, setEmail] = useState("");
+  const [bio, setBio] = useState("");
+  const [photo, setPhoto] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  // Populate form once the real row loads (or stays blank if none exists yet)
+  useEffect(() => {
+    if (!profile) return;
+    setName(profile.name ?? "");
+    setLogo(profile.logo_url ?? "");
+    setPhone(profile.phone ?? "");
+    setWhatsapp(profile.whatsapp_number ?? "");
+    setEmail(profile.email ?? "");
+    setBio(profile.bio ?? "");
+    setPhoto(profile.photo_url ?? "");
+  }, [profile]);
+
+  function readPreview(f: File | undefined, setPreview: (s: string) => void) {
     if (!f) return;
     const r = new FileReader();
-    r.onload = () => setter(String(r.result));
+    r.onload = () => setPreview(String(r.result));
     r.readAsDataURL(f);
   }
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    updateCompanyProfile({
-      name,
-      logo_url: logo || null,
-      phone,
-      whatsapp_number: whatsapp,
-      email,
-      bio,
-      photo_url: photo || null,
-    });
-    toast.success("Company profile updated.");
+    setSaving(true);
+    try {
+      let logoUrl = logo;
+      let photoUrl = photo;
+
+      if (logoFile) {
+        logoUrl = await uploadImage(logoFile, "company");
+      }
+      if (photoFile) {
+        photoUrl = await uploadImage(photoFile, "company");
+      }
+
+      await updateProfile.mutateAsync({
+        name,
+        logo_url: logoUrl || null,
+        phone,
+        whatsapp_number: whatsapp,
+        email,
+        bio,
+        photo_url: photoUrl || null,
+      });
+
+      toast.success("Company profile updated.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save profile.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <AdminLayout title="Company Profile" description="Loading…">
+        <div className="grid h-40 place-items-center text-muted-foreground">
+          <Loader2 className="size-5 animate-spin" />
+        </div>
+      </AdminLayout>
+    );
   }
 
   return (
@@ -88,16 +134,29 @@ function ProfileAdmin() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <UploadField label="Logo" preview={logo} onFile={(f) => readFile(f, setLogo)} />
+          <UploadField
+            label="Logo"
+            preview={logo}
+            onFile={(f) => {
+              setLogoFile(f ?? null);
+              readPreview(f, setLogo);
+            }}
+          />
           <UploadField
             label="Profile photo"
             preview={photo}
-            onFile={(f) => readFile(f, setPhoto)}
+            onFile={(f) => {
+              setPhotoFile(f ?? null);
+              readPreview(f, setPhoto);
+            }}
           />
         </div>
 
         <div className="flex justify-end">
-          <Button type="submit">Save profile</Button>
+          <Button type="submit" disabled={saving}>
+            {saving ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+            Save profile
+          </Button>
         </div>
       </form>
     </AdminLayout>

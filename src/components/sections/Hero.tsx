@@ -1,5 +1,6 @@
 import { ArrowUpRight, Search } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useNavigate } from "@tanstack/react-router";
 import heroImg from "@/assets/hero-home.jpg";
 
 export function Hero() {
@@ -53,27 +54,50 @@ export function Hero() {
 }
 
 function SearchBar() {
+  const navigate = useNavigate();
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const category = String(form.get("category") ?? "");
+    const listingType = String(form.get("listingType") ?? "");
+    const location = String(form.get("location") ?? "").trim();
+    const price = String(form.get("price") ?? "");
+
+    navigate({
+      to: "/properties",
+      search: {
+        ...(category ? { category } : {}),
+        ...(listingType ? { listingType } : {}),
+        ...(location ? { q: location } : {}),
+        ...(price && price !== "all" ? { price } : {}),
+      },
+    });
+  }
+
   return (
     <form
       className="mx-auto mt-10 grid max-w-5xl gap-2 rounded-2xl bg-card p-2 text-card-foreground shadow-2xl md:mt-14 md:grid-cols-[1.1fr_1fr_1.2fr_1.2fr_auto] md:gap-0 md:rounded-full md:p-2"
-      onSubmit={(e) => e.preventDefault()}
+      onSubmit={handleSubmit}
     >
       <SelectField label="Category" name="category">
+        <option value="">Any category</option>
         <option value="residential">Residential</option>
         <option value="commercial">Commercial</option>
         <option value="land">Land</option>
       </SelectField>
       <SelectField label="Listing" name="listingType">
+        <option value="">Any</option>
         <option value="sale">For sale</option>
         <option value="rent">For rent</option>
       </SelectField>
       <InputField label="Location" name="location" placeholder="e.g. Lekki, Lagos" />
       <SelectField label="Price range" name="price">
-        <option>Any budget</option>
-        <option>Under ₦50M</option>
-        <option>₦50M – ₦150M</option>
-        <option>₦150M – ₦400M</option>
-        <option>₦400M+</option>
+        <option value="all">Any budget</option>
+        <option value="under100">Under ₦100M</option>
+        <option value="100to250">₦100M – ₦250M</option>
+        <option value="250to500">₦250M – ₦500M</option>
+        <option value="over500">Over ₦500M</option>
       </SelectField>
       <button
         type="submit"

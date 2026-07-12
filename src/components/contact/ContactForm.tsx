@@ -17,9 +17,10 @@ export interface ContactFormProps {
   // Presentation-only. Backend hookup (Supabase insert) plugs in via this prop
   // so the component stays framework-agnostic when we move to plain Vite.
   onSubmit?: (values: ContactFormValues) => Promise<void> | void;
+  whatsappNumber?: string;
 }
 
-export function ContactForm({ onSubmit }: ContactFormProps) {
+export function ContactForm({ onSubmit, whatsappNumber }: ContactFormProps) {
   const [pending, setPending] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -40,6 +41,7 @@ export function ContactForm({ onSubmit }: ContactFormProps) {
       window.open(
         whatsappUrl(
           `Hello Apexsky, my name is ${parsed.data.name}.\n\n${parsed.data.message}\n\nReach me at ${parsed.data.phone} / ${parsed.data.email}.`,
+          whatsappNumber,
         ),
         "_blank",
       );

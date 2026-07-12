@@ -11,8 +11,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils";
-import { clearAdminSession, hasAdminSession } from "@/lib/admin-store";
-import { toast } from "sonner";
+import { signOutAdmin, useAdminSession } from "@/lib/admin-auth";import { toast } from "sonner";
 
 type NavItem = {
   to: "/admin" | "/admin/properties" | "/admin/inquiries" | "/admin/blog" | "/admin/profile";
@@ -42,19 +41,17 @@ export function AdminLayout({
 }) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const [authed, setAuthed] = useState<boolean | null>(null);
+  
+  const session = useAdminSession();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    if (!hasAdminSession()) {
+    if (session === null) {
       navigate({ to: "/admin/login", replace: true });
-      setAuthed(false);
-    } else {
-      setAuthed(true);
     }
-  }, [navigate]);
+  }, [session, navigate]);
 
-  if (!authed) {
+  if (session === undefined || session === null) {
     return (
       <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
         Checking session…
@@ -62,12 +59,11 @@ export function AdminLayout({
     );
   }
 
-  function handleLogout() {
-    clearAdminSession();
+  async function handleLogout() {
+    await signOutAdmin();
     toast.success("Signed out.");
     navigate({ to: "/admin/login", replace: true });
   }
-
   return (
     <div className="flex min-h-screen bg-muted/30">
       {/* Sidebar */}

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Instagram } from "lucide-react";
 import footerBg from "@/assets/hero-about.jpg";
 import { whatsappUrl } from "@/lib/whatsapp";
+import lettermarkLogo from "@/assets/apexsky-lettermark.svg";
 
 const FOOTER_NAV = [
   { to: "/about", label: "About Us" },
@@ -44,11 +45,13 @@ export function Footer() {
         aria-hidden
       >
         <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/20 to-ink" />
-        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center">
-          <div className="font-display text-[22vw] leading-[0.85] font-black tracking-[-0.08em] text-ink-foreground/95 uppercase select-none">
-            Apexsky
-          </div>
-        </div>
+        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 px-[4vw]">
+  <img
+    src={lettermarkLogo}
+    alt="Apexsky"
+    className="h-auto w-full opacity-95 brightness-0 invert select-none"
+  />
+</div>
       </div>
 
       <div className="container-page relative z-10 -mt-2 pb-8">

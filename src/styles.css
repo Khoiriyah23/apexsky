@@ -55,34 +55,34 @@
 :root {
   --radius: 1rem;
 
-  /* Light base — VENTR-ish clean off-white */
-  --background: oklch(0.985 0.002 90);
-  --foreground: oklch(0.16 0.01 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.16 0.01 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.16 0.01 260);
-  --primary: oklch(0.16 0.01 260);
-  --primary-foreground: oklch(0.985 0.002 90);
-  --secondary: oklch(0.96 0.005 250);
-  --secondary-foreground: oklch(0.16 0.01 260);
-  --muted: oklch(0.95 0.005 250);
-  --muted-foreground: oklch(0.5 0.01 260);
-  --accent: oklch(0.94 0.008 250);
-  --accent-foreground: oklch(0.16 0.01 260);
+  /* Light base — real Apexsky palette */
+  --background: #f2ede4;
+  --foreground: #1f3d2b;
+  --card: #ffffff;
+  --card-foreground: #1f3d2b;
+  --popover: #ffffff;
+  --popover-foreground: #1f3d2b;
+  --primary: #1f3d2b;
+  --primary-foreground: #f2ede4;
+  --secondary: #ede7db;
+  --secondary-foreground: #1f3d2b;
+  --muted: #ede7db;
+  --muted-foreground: #6b6558;
+  --accent: #e9e2d1;
+  --accent-foreground: #1f3d2b;
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0.002 90);
-  --border: oklch(0.9 0.005 250);
-  --input: oklch(0.9 0.005 250);
-  --ring: oklch(0.5 0.01 260);
+  --destructive-foreground: #f2ede4;
+  --border: #e3dcce;
+  --input: #e3dcce;
+  --ring: #b08d57;
 
   /* Fixed dark surface (hero/CTA/footer) */
-  --ink: oklch(0.13 0.005 260);
-  --ink-foreground: oklch(0.985 0.002 90);
+  --ink: #0f1f16;
+  --ink-foreground: #f2ede4;
 
-  /* Brand accent — deep emerald (Nigeria heritage, luxury real estate) */
-  --brand: oklch(0.52 0.11 155);
-  --brand-foreground: oklch(0.985 0.002 90);
+  /* Brand accent — real Apexsky gold */
+  --brand: #b08d57;
+  --brand-foreground: #0f1f16;
 
   --whatsapp: oklch(0.68 0.16 152);
   --whatsapp-foreground: oklch(1 0 0);

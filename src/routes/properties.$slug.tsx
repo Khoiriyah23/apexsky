@@ -14,6 +14,8 @@ import { propertyBySlugQueryOptions, similarPropertiesQueryOptions } from "@/hoo
 import { inquireUrl } from "@/lib/whatsapp";
 import { PropertyInquiryForm } from "@/components/property/PropertyInquiryForm";
 import { PropertyCard } from "@/components/property/PropertyCard";
+import { PropertyDisclaimer } from "@/components/property/PropertyDisclaimer";
+import { AntiFraudNotice } from "@/components/shared/AntiFraudNotice";
 import { MeetApexsky } from "@/components/sections/MeetApexsky";
 import { FAQPreview } from "@/components/sections/FAQPreview";
 import { ContactCTA } from "@/components/sections/ContactCTA";
@@ -165,7 +167,11 @@ function PropertyDetailPage() {
             )}
 
             <div id="inquiry" className="mt-10 scroll-mt-28">
-              <PropertyInquiryForm propertyId={property.id} propertyTitle={property.title} />
+              <PropertyInquiryForm
+                propertyId={property.id}
+                propertyTitle={property.title}
+                referenceNumber={property.reference_number}
+              />
             </div>
           </div>
 
@@ -177,6 +183,9 @@ function PropertyDetailPage() {
                 </h1>
                 <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
                   <MapPin className="size-4" /> {locationLabel(property)}
+                </p>
+                <p className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Ref: {property.reference_number}
                 </p>
               </div>
               <button
@@ -222,7 +231,7 @@ function PropertyDetailPage() {
               <div className="mt-1 font-display text-3xl font-semibold">{formatPrice(property)}</div>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <a
-                  href={inquireUrl(property.title, property.id)}
+                  href={inquireUrl(property.title, property.reference_number)}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-5 py-2.5 text-sm font-medium text-whatsapp-foreground transition-opacity hover:opacity-90"
@@ -236,6 +245,10 @@ function PropertyDetailPage() {
                   Send inquiry
                 </a>
               </div>
+            </div>
+
+            <div className="mt-4">
+              <AntiFraudNotice />
             </div>
 
             {property.description && (
@@ -285,6 +298,8 @@ function PropertyDetailPage() {
                 </ul>
               </div>
             )}
+
+            <PropertyDisclaimer />
           </div>
         </div>
       </section>

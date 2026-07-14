@@ -6,6 +6,7 @@ type JoinedPropertyRow = {
   id: string;
   title: string;
   slug: string;
+  reference_number: string;
   description: string | null;
   category: string;
   listing_type: string;
@@ -37,6 +38,7 @@ export function mapPropertyRow(row: JoinedPropertyRow): Property {
     id: row.id,
     title: row.title,
     slug: row.slug,
+    reference_number: row.reference_number,
     description: row.description ?? "",
     category: row.category as Property["category"],
     listing_type: row.listing_type as Property["listing_type"],

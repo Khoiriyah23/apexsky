@@ -65,6 +65,7 @@ function PropertiesAdmin() {
               <thead className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3 text-left">Title</th>
+                  <th className="px-4 py-3 text-left">Ref</th>
                   <th className="px-4 py-3 text-left">Category</th>
                   <th className="px-4 py-3 text-left">Type</th>
                   <th className="px-4 py-3 text-left">Status</th>
@@ -79,6 +80,9 @@ function PropertiesAdmin() {
                     <td className="px-4 py-3">
                       <div className="font-medium">{p.title}</div>
                       <div className="text-xs text-muted-foreground">{p.location_area}</div>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground">
+                      {p.reference_number}
                     </td>
                     <td className="px-4 py-3 capitalize">{p.category}</td>
                     <td className="px-4 py-3 capitalize">{p.listing_type}</td>
@@ -138,7 +142,7 @@ function PropertiesAdmin() {
                 ))}
                 {list.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
+                    <td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">
                       No properties yet. Click "Add Property" to create one.
                     </td>
                   </tr>

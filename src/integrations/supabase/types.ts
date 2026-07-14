@@ -17,6 +17,7 @@ export type Database = {
           id: string
           title: string
           slug: string
+          reference_number: string
           description: string | null
           category: string
           listing_type: string
@@ -48,6 +49,7 @@ export type Database = {
           id?: string
           title: string
           slug: string
+          reference_number?: string
           description?: string | null
           category: string
           listing_type: string
@@ -79,6 +81,7 @@ export type Database = {
           id?: string
           title?: string
           slug?: string
+          reference_number?: string
           description?: string | null
           category?: string
           listing_type?: string

@@ -16,9 +16,11 @@ const schema = z.object({
 export function PropertyInquiryForm({
   propertyId,
   propertyTitle,
+  referenceNumber,
 }: {
   propertyId: string;
   propertyTitle: string;
+  referenceNumber: string;
 }) {
   const [pending, setPending] = useState(false);
   const createInquiry = useCreateInquiry();
@@ -44,7 +46,7 @@ export function PropertyInquiryForm({
         source: "contact_form",
       });
 
-      const waMessage = `Hello Apexsky, I'm ${parsed.data.name}. I'd like more info on "${propertyTitle}" (ref: ${propertyId}).\n\n${parsed.data.message}\n\nReach me: ${parsed.data.phone} / ${parsed.data.email}`;
+      const waMessage = `Hello Apexsky, I'm ${parsed.data.name}. I'd like more info on "${propertyTitle}" (ref: ${referenceNumber}).\n\n${parsed.data.message}\n\nReach me: ${parsed.data.phone} / ${parsed.data.email}`;
       window.open(whatsappUrl(waMessage, profile?.whatsapp_number ?? undefined), "_blank");
       toast.success("Inquiry sent — we'll follow up shortly.");
       form.reset();

@@ -36,6 +36,7 @@ export interface Property {
   id: string;
   title: string;
   slug: string;
+  reference_number: string;
   description: string;
   category: PropertyCategory;
   listing_type: ListingType;
@@ -136,6 +137,7 @@ export const FEATURED_PROPERTIES: Property[] = [
     id: "p1",
     title: "Contemporary 5-Bedroom Duplex",
     slug: "contemporary-5-bedroom-duplex-lekki",
+    reference_number: "APX-RE-0001",
     description:
       "A statement contemporary duplex on a quiet street in Lekki Phase 1 — floor-to-ceiling glazing, private landscaped garden, and a rooftop terrace with an open view of the lagoon. Finished to a spec normally reserved for private commissions: full smart-home wiring, imported sanitary ware, and an inverter-backed solar array covering essential loads. Titled land (Governor's Consent) with legal file ready for inspection.",
     category: "residential",
@@ -177,6 +179,7 @@ export const FEATURED_PROPERTIES: Property[] = [
     id: "p2",
     title: "Grade-A Commercial Tower",
     slug: "grade-a-commercial-tower-abuja-cbd",
+    reference_number: "APX-RE-0002",
     description:
       "Grade-A office space in Abuja's Central Business District — flexible floor plates, dedicated backup power, ample tenant parking, and a fitted ground-floor lobby. Ideal for corporate HQs, embassies, or professional services firms.",
     category: "commercial",
@@ -218,6 +221,7 @@ export const FEATURED_PROPERTIES: Property[] = [
     id: "p3",
     title: "Waterfront Land Parcel",
     slug: "waterfront-land-parcel-ibeju-lekki",
+    reference_number: "APX-RE-0003",
     description:
       "A rare 1,000 sqm titled parcel with direct waterfront access along the Ibeju-Lekki corridor. Positioned inside a gated, master-planned enclave with paved access roads, drainage, and perimeter security. C of O in hand, survey plan available.",
     category: "land",
@@ -255,6 +259,7 @@ export const FEATURED_PROPERTIES: Property[] = [
     id: "p4",
     title: "Signature Terrace Residence",
     slug: "signature-terrace-residence-ikoyi",
+    reference_number: "APX-RE-0004",
     description:
       "A four-bedroom terrace inside a boutique Ikoyi development — private entrance, en-suite bedrooms, chef's kitchen, staff quarters, and a residents-only pool deck. Handover Q2 2026; early tenants can influence final fittings.",
     category: "residential",

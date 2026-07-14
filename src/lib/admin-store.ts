@@ -133,8 +133,8 @@ function id(prefix: string) {
 // Properties CRUD
 // ---------------------------------------------------------------------------
 
-export type PropertyInput = Omit<Property, "id" | "images" | "amenities"> & {
-  images: Array<{ image_url: string; is_cover: boolean; sort_order: number }>;
+export type PropertyInput = Omit<Property, "id" | "reference_number" | "images" | "amenities"> & {
+    images: Array<{ image_url: string; is_cover: boolean; sort_order: number }>;
   amenity_ids: string[];
 };
 
@@ -148,6 +148,7 @@ export function createProperty(input: PropertyInput) {
   const property: Property = {
     ...input,
     id: pid,
+    reference_number: pid,
     amenities: resolveAmenities(input.amenity_ids),
     images: input.images.map((img, idx) => ({
       id: `${pid}-img-${idx}`,
@@ -168,6 +169,7 @@ export function updateProperty(pid: string, input: PropertyInput) {
         ? {
             ...input,
             id: pid,
+            reference_number: pid,
             amenities: resolveAmenities(input.amenity_ids),
             images: input.images.map((img, idx) => ({
               id: `${pid}-img-${idx}`,

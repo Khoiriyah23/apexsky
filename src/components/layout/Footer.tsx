@@ -85,9 +85,20 @@ export function Footer() {
           </div>
           <div className="mt-6 flex flex-col gap-3 border-t border-border pt-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
             <p>© {new Date().getFullYear()} Apexsky Nigeria. All rights reserved.</p>
-            <Link to="/privacy" className="hover:text-foreground">
-              Privacy Policy
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Link to="/feedback" className="hover:text-foreground">
+                Feedback &amp; Complaints
+              </Link>
+              <Link to="/terms" className="hover:text-foreground">
+                Terms &amp; Conditions
+              </Link>
+              <Link to="/cookies" className="hover:text-foreground">
+                Cookie Policy
+              </Link>
+              <Link to="/privacy" className="hover:text-foreground">
+                Privacy Policy
+              </Link>
+            </div>
           </div>
         </div>
       </div>

@@ -198,6 +198,17 @@ export type Database = {
           message: string | null
           source: string
           status: string
+          preferred_date: string | null
+          preferred_time: string | null
+          attendees: number | null
+          complaint_category: string | null
+          service_requested: string | null
+          project_location: string | null
+          project_scope: string | null
+          timeline: string | null
+          file_url: string | null
+          equipment_id: string | null
+          operator_required: boolean | null
           created_at: string
         }
         Insert: {
@@ -209,6 +220,17 @@ export type Database = {
           message?: string | null
           source?: string
           status?: string
+          preferred_date?: string | null
+          preferred_time?: string | null
+          attendees?: number | null
+          complaint_category?: string | null
+          service_requested?: string | null
+          project_location?: string | null
+          project_scope?: string | null
+          timeline?: string | null
+          file_url?: string | null
+          equipment_id?: string | null
+          operator_required?: boolean | null
           created_at?: string
         }
         Update: {
@@ -220,6 +242,17 @@ export type Database = {
           message?: string | null
           source?: string
           status?: string
+          preferred_date?: string | null
+          preferred_time?: string | null
+          attendees?: number | null
+          complaint_category?: string | null
+          service_requested?: string | null
+          project_location?: string | null
+          project_scope?: string | null
+          timeline?: string | null
+          file_url?: string | null
+          equipment_id?: string | null
+          operator_required?: boolean | null
           created_at?: string
         }
         Relationships: [
@@ -228,6 +261,209 @@ export type Database = {
             columns: ["property_id"]
             isOneToOne: false
             referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inquiries_equipment_id_fkey"
+            columns: ["equipment_id"]
+            isOneToOne: false
+            referencedRelation: "equipment"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      engineering_services: {
+        Row: {
+          id: string
+          title: string
+          slug: string
+          category: string
+          client_problem: string | null
+          scope: string | null
+          process: string | null
+          deliverables: string | null
+          suitable_for: string | null
+          cover_image_url: string | null
+          featured: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          title: string
+          slug: string
+          category: string
+          client_problem?: string | null
+          scope?: string | null
+          process?: string | null
+          deliverables?: string | null
+          suitable_for?: string | null
+          cover_image_url?: string | null
+          featured?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          title?: string
+          slug?: string
+          category?: string
+          client_problem?: string | null
+          scope?: string | null
+          process?: string | null
+          deliverables?: string | null
+          suitable_for?: string | null
+          cover_image_url?: string | null
+          featured?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      engineering_service_images: {
+        Row: {
+          id: string
+          service_id: string
+          image_url: string
+          caption: string | null
+          sort_order: number
+        }
+        Insert: {
+          id?: string
+          service_id: string
+          image_url: string
+          caption?: string | null
+          sort_order?: number
+        }
+        Update: {
+          id?: string
+          service_id?: string
+          image_url?: string
+          caption?: string | null
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "engineering_service_images_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "engineering_services"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      equipment: {
+        Row: {
+          id: string
+          name: string
+          slug: string
+          reference_number: string
+          category: string
+          listing_type: string
+          status: string
+          condition: string | null
+          model: string | null
+          capacity: string | null
+          specifications: string | null
+          location_state: string | null
+          location_city: string | null
+          rental_period_options: string | null
+          operator_available: boolean | null
+          mobilisation_info: string | null
+          warranty_info: string | null
+          delivery_info: string | null
+          installation_info: string | null
+          after_sales_support: string | null
+          description: string | null
+          cover_image_url: string | null
+          featured: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          slug: string
+          reference_number?: string
+          category: string
+          listing_type: string
+          status?: string
+          condition?: string | null
+          model?: string | null
+          capacity?: string | null
+          specifications?: string | null
+          location_state?: string | null
+          location_city?: string | null
+          rental_period_options?: string | null
+          operator_available?: boolean | null
+          mobilisation_info?: string | null
+          warranty_info?: string | null
+          delivery_info?: string | null
+          installation_info?: string | null
+          after_sales_support?: string | null
+          description?: string | null
+          cover_image_url?: string | null
+          featured?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          slug?: string
+          reference_number?: string
+          category?: string
+          listing_type?: string
+          status?: string
+          condition?: string | null
+          model?: string | null
+          capacity?: string | null
+          specifications?: string | null
+          location_state?: string | null
+          location_city?: string | null
+          rental_period_options?: string | null
+          operator_available?: boolean | null
+          mobilisation_info?: string | null
+          warranty_info?: string | null
+          delivery_info?: string | null
+          installation_info?: string | null
+          after_sales_support?: string | null
+          description?: string | null
+          cover_image_url?: string | null
+          featured?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      equipment_images: {
+        Row: {
+          id: string
+          equipment_id: string
+          image_url: string
+          is_cover: boolean
+          sort_order: number
+        }
+        Insert: {
+          id?: string
+          equipment_id: string
+          image_url: string
+          is_cover?: boolean
+          sort_order?: number
+        }
+        Update: {
+          id?: string
+          equipment_id?: string
+          image_url?: string
+          is_cover?: boolean
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "equipment_images_equipment_id_fkey"
+            columns: ["equipment_id"]
+            isOneToOne: false
+            referencedRelation: "equipment"
             referencedColumns: ["id"]
           }
         ]

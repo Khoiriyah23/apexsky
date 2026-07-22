@@ -1,8 +1,3 @@
-// Shared types + presentation helpers for Property/Testimonial/FAQ.
-// Property/Company/Inquiry data itself is fetched live from Supabase via
-// src/hooks/useProperties.ts, useCompanyProfile.ts, useInquiries.ts.
-// Testimonials and FAQs remain static site content (no Supabase table for them).
-
 export type PropertyCategory = "residential" | "commercial" | "land";
 export type ListingType = "sale" | "rent";
 export type PropertyStatus =
@@ -10,9 +5,11 @@ export type PropertyStatus =
   | "available"
   | "sold"
   | "let"
-  | "reserved";
+  | "reserved"
+  | "under_offer"
+  | "coming_soon";
 export type PricePeriod = "monthly" | "annually" | "per_sqm";
-export type InquirySource = "whatsapp" | "contact_form";
+export type InquirySource = "whatsapp" | "contact_form" | "inspection" | "complaint";
 export type InquiryStatus = "new" | "contacted" | "closed";
 
 export interface PropertyImage {
@@ -68,6 +65,10 @@ export interface Inquiry {
   message: string;
   source: InquirySource;
   status: InquiryStatus;
+  preferred_date: string | null;
+  preferred_time: string | null;
+  attendees: number | null;
+  complaint_category: string | null;
   created_at: string;
 }
 

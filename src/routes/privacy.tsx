@@ -95,13 +95,13 @@ const SECTIONS: { heading: string; body: string[] }[] = [
       "• Correct anything that is wrong or out of date.",
       "• Delete inquiry data we no longer need to hold.",
       "• Stop contacting you.",
-      "To exercise any of these rights, email hello@apexskyng.com and we will respond within a reasonable time, usually within 14 days.",
+      "To exercise any of these rights, email info@apexskynigeria.com and we will respond within a reasonable time, usually within 14 days.",
     ],
   },
   {
     heading: "10. Contact us about privacy",
     body: [
-      "For any question about this policy or how we handle your data, contact us at hello@apexskyng.com or via WhatsApp through the number on our contact page. We are happy to talk it through.",
+      "For any question about this policy or how we handle your data, contact us at admin@apexskynigeria.com or via WhatsApp through the number on our contact page. We are happy to talk it through.",
     ],
   },
   {

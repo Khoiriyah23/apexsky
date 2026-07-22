@@ -54,6 +54,8 @@ const STATUS_LABEL: Record<PropertyStatus, string> = {
   sold: "Sold",
   let: "Let",
   reserved: "Reserved",
+  under_offer: "Under offer",
+  coming_soon: "Coming soon",
 };
 
 const STATUS_STYLES: Record<PropertyStatus, string> = {
@@ -62,6 +64,8 @@ const STATUS_STYLES: Record<PropertyStatus, string> = {
   sold: "bg-status-sold text-white",
   let: "bg-status-let text-white",
   reserved: "bg-status-reserved text-black/80",
+  under_offer: "bg-status-under-offer text-black/80",
+  coming_soon: "bg-status-coming-soon text-white",
 };
 
 function priceMillions(price: number): number {

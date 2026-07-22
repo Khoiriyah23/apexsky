@@ -22,6 +22,8 @@ const STATUS_LABELS: Record<PropertyStatus, string> = {
   sold: "Sold",
   let: "Let",
   reserved: "Reserved",
+  under_offer: "Under offer",
+  coming_soon: "Coming soon",
 };
 
 function AdminDashboard() {

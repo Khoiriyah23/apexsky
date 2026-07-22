@@ -13,6 +13,7 @@ import {
 import { propertyBySlugQueryOptions, similarPropertiesQueryOptions } from "@/hooks/useProperties";
 import { inquireUrl } from "@/lib/whatsapp";
 import { PropertyInquiryForm } from "@/components/property/PropertyInquiryForm";
+import { PropertyInspectionForm } from "@/components/property/PropertyInspectionForm";
 import { PropertyCard } from "@/components/property/PropertyCard";
 import { PropertyDisclaimer } from "@/components/property/PropertyDisclaimer";
 import { AntiFraudNotice } from "@/components/shared/AntiFraudNotice";
@@ -28,6 +29,8 @@ const STATUS_LABEL: Record<PropertyStatus, string> = {
   sold: "Sold",
   let: "Let",
   reserved: "Reserved",
+  under_offer: "Under offer",
+  coming_soon: "Coming soon",
 };
 const STATUS_STYLES: Record<PropertyStatus, string> = {
   available: "bg-status-available text-white",
@@ -35,6 +38,8 @@ const STATUS_STYLES: Record<PropertyStatus, string> = {
   sold: "bg-status-sold text-white",
   let: "bg-status-let text-white",
   reserved: "bg-status-reserved text-black/80",
+  under_offer: "bg-status-under-offer text-black/80",
+  coming_soon: "bg-status-coming-soon text-white",
 };
 
 export const Route = createFileRoute("/properties/$slug")({
@@ -173,6 +178,14 @@ function PropertyDetailPage() {
                 referenceNumber={property.reference_number}
               />
             </div>
+
+            <div id="book-inspection" className="mt-6 scroll-mt-28">
+              <PropertyInspectionForm
+                propertyId={property.id}
+                propertyTitle={property.title}
+                referenceNumber={property.reference_number}
+              />
+            </div>
           </div>
 
           <div>
@@ -243,6 +256,12 @@ function PropertyDetailPage() {
                   className="inline-flex items-center gap-2 rounded-full border border-foreground px-5 py-2.5 text-sm font-medium hover:bg-foreground hover:text-background"
                 >
                   Send inquiry
+                </a>
+                <a
+                  href="#book-inspection"
+                  className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-medium hover:bg-muted"
+                >
+                  Book inspection
                 </a>
               </div>
             </div>

@@ -8,13 +8,14 @@ import {
   Building2,
   LogOut,
   Menu,
+  HardHat,
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils";
 import { signOutAdmin, useAdminSession } from "@/lib/admin-auth";import { toast } from "sonner";
 
 type NavItem = {
-  to: "/admin" | "/admin/properties" | "/admin/inquiries" | "/admin/blog" | "/admin/profile";
+  to: "/admin" | "/admin/properties" | "/admin/inquiries" | "/admin/blog" | "/admin/profile" | "/admin/engineering";
   label: string;
   icon: typeof LayoutDashboard;
   exact?: boolean;
@@ -23,6 +24,7 @@ type NavItem = {
 const NAV: NavItem[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/admin/properties", label: "Properties", icon: Home },
+  { to: "/admin/engineering", label: "Engineering", icon: HardHat },
   { to: "/admin/inquiries", label: "Inquiries", icon: Inbox },
   { to: "/admin/blog", label: "Blog", icon: Newspaper },
   { to: "/admin/profile", label: "Company Profile", icon: Building2 },

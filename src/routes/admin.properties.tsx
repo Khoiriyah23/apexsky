@@ -175,6 +175,8 @@ const STATUSES: PropertyStatus[] = [
   "sold",
   "let",
   "reserved",
+  "under_offer",
+  "coming_soon",
 ];
 const PERIODS: (PricePeriod | "none")[] = ["none", "monthly", "annually", "per_sqm"];
 
@@ -361,8 +363,9 @@ function PropertyFormModal({
         toast.success("Property created.");
       }
       onClose();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save property.");
+    } catch (err: any) {
+      console.error("Property save failed:", err);
+      toast.error(err?.message || "Failed to save property.");
     } finally {
       setSaving(false);
     }

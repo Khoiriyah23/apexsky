@@ -53,6 +53,13 @@ function ProfileAdmin() {
     r.readAsDataURL(f);
   }
 
+  function normalizeWhatsAppNumber(raw: string): string {
+    const digits = raw.replace(/\D/g, ""); // strip everything but digits
+    if (digits.startsWith("234")) return digits;
+    if (digits.startsWith("0")) return "234" + digits.slice(1);
+    return digits;
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
@@ -67,16 +74,19 @@ function ProfileAdmin() {
         photoUrl = await uploadImage(photoFile, "company");
       }
 
+      const normalizedWhatsapp = normalizeWhatsAppNumber(whatsapp);
+
       await updateProfile.mutateAsync({
         name,
         logo_url: logoUrl || null,
         phone,
-        whatsapp_number: whatsapp,
+        whatsapp_number: normalizedWhatsapp,
         email,
         bio,
         photo_url: photoUrl || null,
       });
 
+      setWhatsapp(normalizedWhatsapp);
       toast.success("Company profile updated.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to save profile.");
@@ -119,7 +129,15 @@ function ProfileAdmin() {
           </div>
           <div className="space-y-1.5">
             <Label>WhatsApp number (digits only)</Label>
-            <Input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+            <Input
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(e.target.value)}
+              placeholder="2349161234567"
+            />
+            <p className="text-xs text-muted-foreground">
+              Country code first, no leading 0, no spaces or symbols — e.g. 2349161234567. We'll
+              auto-correct common formatting mistakes when you save.
+            </p>
           </div>
         </div>
 

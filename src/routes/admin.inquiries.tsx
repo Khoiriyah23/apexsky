@@ -77,6 +77,39 @@ function InquiriesAdmin() {
                       <div className="text-xs text-muted-foreground">{i.phone}</div>
                     </td>
                     <td className="max-w-xs px-4 py-3 text-xs text-muted-foreground">
+                      {i.source === "inspection" && (i as any).preferred_date && (
+                        <div className="mb-1 font-medium text-foreground">
+                          {new Date((i as any).preferred_date).toLocaleDateString(undefined, {
+                            month: "short",
+                            day: "numeric",
+                          })}{" "}
+                          at {(i as any).preferred_time} · {(i as any).attendees} attendee(s)
+                        </div>
+                      )}
+                      {i.source === "complaint" && (i as any).complaint_category && (
+                        <div className="mb-1 font-medium text-foreground">
+                          {(i as any).complaint_category}
+                        </div>
+                      )}
+                      {i.source === "engineering_consultation" && (i as any).service_requested && (
+                        <div className="mb-1 font-medium text-foreground">
+                          {(i as any).service_requested} · {(i as any).project_location}
+                          {(i as any).file_url && (
+                            <>
+                              {" "}
+                              ·{" "}
+                              <a
+                                href={(i as any).file_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="underline hover:text-brand"
+                              >
+                                View brief
+                              </a>
+                            </>
+                          )}
+                        </div>
+                      )}
                       <span className="line-clamp-2">{i.message}</span>
                     </td>
                     <td className="px-4 py-3 text-xs">

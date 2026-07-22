@@ -12,7 +12,7 @@ export function MeetApexsky() {
   const bio =
     profile?.bio ||
     "Apexsky is a Nigerian real estate agency and property management firm serving buyers, tenants, landlords, and investors — statewide.";
-  const email = profile?.email || "hello@apexskyng.com";
+  const email = profile?.email || "contact@apexskynigeria.com";
   const photoUrl = profile?.photo_url || office;
   const whatsappNumber = profile?.whatsapp_number || "2348000000000";
 

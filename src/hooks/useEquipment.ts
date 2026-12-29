@@ -11,7 +11,12 @@ type EquipmentImageInput = {
   sort_order: number;
 };
 
-type EquipmentCreateInput = Partial<Equipment> & {
+type EquipmentFields = Omit<
+  Equipment,
+  "id" | "created_at" | "updated_at" | "images" | "reference_number"
+>;
+
+type EquipmentCreateInput = Partial<EquipmentFields> & {
   name: string;
   slug: string;
   category: Equipment["category"];
@@ -124,7 +129,7 @@ export function useUpdateEquipment() {
       id,
       images,
       ...equipmentInput
-    }: Partial<Equipment> & { id: string; images?: EquipmentImageInput[] }) => {
+    }: Partial<EquipmentFields> & { id: string; images?: EquipmentImageInput[] }) => {
       const { data, error } = await supabase
         .from("equipment")
         .update(equipmentInput)

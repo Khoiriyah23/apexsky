@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { YouTubeEmbed } from "@/components/shared/YouTubeEmbed";
 import { Pencil, Plus, Star, Trash2, X, Upload, Loader2, GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import { AdminLayout } from "@/components/admin/AdminLayout";
@@ -229,6 +230,7 @@ function PropertyFormModal({
   const [locationCity, setLocationCity] = useState(initial?.location_city ?? "");
   const [locationArea, setLocationArea] = useState(initial?.location_area ?? "");
   const [fullAddress, setFullAddress] = useState(initial?.full_address ?? "");
+  const [videoUrl, setVideoUrl] = useState(initial?.video_url ?? "");
   const [featured, setFeatured] = useState(initial?.featured ?? false);
   const [images, setImages] = useState<FormImage[]>(
     initial?.images.map((i) => ({
@@ -333,6 +335,7 @@ function PropertyFormModal({
         category,
         listing_type: listingType,
         status,
+        video_url: videoUrl || null,
         price: Number(price) || 0,
         price_currency: currency || "NGN",
         price_period: period === "none" ? null : period,

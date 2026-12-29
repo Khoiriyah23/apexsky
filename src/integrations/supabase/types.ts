@@ -41,6 +41,7 @@ export type Database = {
           full_address: string | null
           latitude: number | null
           longitude: number | null
+          video_url: string | null
           featured: boolean
           created_at: string
           updated_at: string
@@ -73,6 +74,7 @@ export type Database = {
           full_address?: string | null
           latitude?: number | null
           longitude?: number | null
+          video_url?: string | null
           featured?: boolean
           created_at?: string
           updated_at?: string
@@ -105,6 +107,7 @@ export type Database = {
           full_address?: string | null
           latitude?: number | null
           longitude?: number | null
+          video_url?: string | null
           featured?: boolean
           created_at?: string
           updated_at?: string
@@ -209,6 +212,11 @@ export type Database = {
           file_url: string | null
           equipment_id: string | null
           operator_required: boolean | null
+          origin: string | null
+          destination: string | null
+          cargo_weight: string | null
+          cargo_dimensions: string | null
+          logistics_service_id: string | null
           created_at: string
         }
         Insert: {
@@ -231,6 +239,11 @@ export type Database = {
           file_url?: string | null
           equipment_id?: string | null
           operator_required?: boolean | null
+          origin?: string | null
+          destination?: string | null
+          cargo_weight?: string | null
+          cargo_dimensions?: string | null
+          logistics_service_id?: string | null
           created_at?: string
         }
         Update: {
@@ -253,6 +266,11 @@ export type Database = {
           file_url?: string | null
           equipment_id?: string | null
           operator_required?: boolean | null
+          origin?: string | null
+          destination?: string | null
+          cargo_weight?: string | null
+          cargo_dimensions?: string | null
+          logistics_service_id?: string | null
           created_at?: string
         }
         Relationships: [
@@ -268,6 +286,13 @@ export type Database = {
             columns: ["equipment_id"]
             isOneToOne: false
             referencedRelation: "equipment"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inquiries_logistics_service_id_fkey"
+            columns: ["logistics_service_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_services"
             referencedColumns: ["id"]
           }
         ]
@@ -468,6 +493,86 @@ export type Database = {
           }
         ]
       }
+      logistics_services: {
+        Row: {
+          id: string
+          title: string
+          slug: string
+          category: string
+          client_problem: string | null
+          scope: string | null
+          process: string | null
+          deliverables: string | null
+          suitable_for: string | null
+          cover_image_url: string | null
+          featured: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          title: string
+          slug: string
+          category: string
+          client_problem?: string | null
+          scope?: string | null
+          process?: string | null
+          deliverables?: string | null
+          suitable_for?: string | null
+          cover_image_url?: string | null
+          featured?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          title?: string
+          slug?: string
+          category?: string
+          client_problem?: string | null
+          scope?: string | null
+          process?: string | null
+          deliverables?: string | null
+          suitable_for?: string | null
+          cover_image_url?: string | null
+          featured?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      logistics_service_images: {
+        Row: {
+          id: string
+          service_id: string
+          image_url: string
+          caption: string | null
+          sort_order: number
+        }
+        Insert: {
+          id?: string
+          service_id: string
+          image_url: string
+          caption?: string | null
+          sort_order?: number
+        }
+        Update: {
+          id?: string
+          service_id?: string
+          image_url?: string
+          caption?: string | null
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "logistics_service_images_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "logistics_services"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       company_profile: {
         Row: {
           id: string
@@ -478,6 +583,7 @@ export type Database = {
           email: string | null
           bio: string | null
           photo_url: string | null
+          video_url: string | null
         }
         Insert: {
           id?: string
@@ -488,6 +594,7 @@ export type Database = {
           email?: string | null
           bio?: string | null
           photo_url?: string | null
+          video_url?: string | null
         }
         Update: {
           id?: string
@@ -498,6 +605,7 @@ export type Database = {
           email?: string | null
           bio?: string | null
           photo_url?: string | null
+          video_url?: string | null
         }
         Relationships: []
       }

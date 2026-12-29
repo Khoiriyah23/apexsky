@@ -1,7 +1,5 @@
 import type { Property, PropertyImage, Amenity } from "@/lib/data";
 
-// Shape returned by our Supabase select with joins:
-// .select("*, property_images(*), property_amenities(amenities(*))")
 type JoinedPropertyRow = {
   id: string;
   title: string;
@@ -29,6 +27,7 @@ type JoinedPropertyRow = {
   location_area: string | null;
   full_address: string | null;
   featured: boolean;
+  video_url: string | null;
   property_images: PropertyImage[] | null;
   property_amenities: { amenities: Amenity | null }[] | null;
 };
@@ -53,7 +52,6 @@ export function mapPropertyRow(row: JoinedPropertyRow): Property {
     built_up_area: row.built_up_area,
     dimensions: row.dimensions,
     carpet_area: row.carpet_area,
-    // DB stores built_year as a number; the app's Property type uses string for display flexibility.
     built_year: row.built_year != null ? String(row.built_year) : null,
     balcony_count: row.balcony_count,
     parking_info: row.parking_info,
@@ -62,6 +60,7 @@ export function mapPropertyRow(row: JoinedPropertyRow): Property {
     location_area: row.location_area ?? "",
     full_address: row.full_address ?? "",
     featured: row.featured,
+    video_url: row.video_url ?? null,
     images: (row.property_images ?? []).slice().sort((a, b) => a.sort_order - b.sort_order),
     amenities: (row.property_amenities ?? [])
       .map((pa) => pa.amenities)

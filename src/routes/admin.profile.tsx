@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCompanyProfile, useUpdateCompanyProfile } from "@/hooks/useCompanyProfile";
 import { uploadImage } from "@/lib/upload-image";
+import { YouTubeEmbed } from "@/components/shared/YouTubeEmbed";
 
 export const Route = createFileRoute("/admin/profile")({
   head: () => ({
@@ -32,6 +33,7 @@ function ProfileAdmin() {
   const [bio, setBio] = useState("");
   const [photo, setPhoto] = useState("");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [videoUrl, setVideoUrl] = useState("");
   const [saving, setSaving] = useState(false);
 
   // Populate form once the real row loads (or stays blank if none exists yet)
@@ -44,6 +46,7 @@ function ProfileAdmin() {
     setEmail(profile.email ?? "");
     setBio(profile.bio ?? "");
     setPhoto(profile.photo_url ?? "");
+    setVideoUrl(profile.video_url ?? "");
   }, [profile]);
 
   function readPreview(f: File | undefined, setPreview: (s: string) => void) {
@@ -84,6 +87,7 @@ function ProfileAdmin() {
         email,
         bio,
         photo_url: photoUrl || null,
+        video_url: videoUrl.trim() || null,
       });
 
       setWhatsapp(normalizedWhatsapp);
@@ -170,6 +174,24 @@ function ProfileAdmin() {
           />
         </div>
 
+        <div className="space-y-1.5">
+          <Label>Company Video (YouTube URL)</Label>
+          <Input
+            value={videoUrl}
+            onChange={(e) => setVideoUrl(e.target.value)}
+            placeholder="https://www.youtube.com/watch?v=..."
+          />
+          <p className="text-xs text-muted-foreground">
+            Paste any YouTube link (Unlisted is fine). Shown on the homepage. Leave blank to hide
+            that section entirely.
+          </p>
+          {videoUrl && (
+            <div className="mt-2 max-w-md">
+              <YouTubeEmbed url={videoUrl} title="Company video preview" />
+            </div>
+          )}
+        </div>
+
         <div className="flex justify-end">
           <Button type="submit" disabled={saving}>
             {saving ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
@@ -209,6 +231,7 @@ function UploadField({
           onChange={(e) => onFile(e.target.files?.[0])}
         />
       </label>
+      <p className="text-xs text-muted-foreground">Max 2MB.</p>
     </div>
   );
 }

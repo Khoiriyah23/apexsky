@@ -4,10 +4,21 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { whatsappUrl } from "@/lib/whatsapp";
 
+const SERVICE_OPTIONS = [
+  "General Inquiry",
+  "Real Estate",
+  "Engineering & Project Services",
+  "Logistics & Freight",
+  "Equipment Rental",
+  "Equipment Sales",
+  "General Merchandise",
+] as const;
+
 const schema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(80),
   email: z.string().trim().email("Enter a valid email").max(200),
   phone: z.string().trim().min(7, "Enter a valid phone number").max(30),
+  service: z.string().trim().min(1).max(80),
   message: z.string().trim().min(10, "Tell us a little more").max(1000),
 });
 
@@ -18,9 +29,10 @@ export interface ContactFormProps {
   // so the component stays framework-agnostic when we move to plain Vite.
   onSubmit?: (values: ContactFormValues) => Promise<void> | void;
   whatsappNumber?: string;
+  defaultService?: string;
 }
 
-export function ContactForm({ onSubmit, whatsappNumber }: ContactFormProps) {
+export function ContactForm({ onSubmit, whatsappNumber, defaultService }: ContactFormProps) {
   const [pending, setPending] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -37,10 +49,14 @@ export function ContactForm({ onSubmit, whatsappNumber }: ContactFormProps) {
     try {
       setPending(true);
       await onSubmit?.(parsed.data);
+      const serviceLine =
+        parsed.data.service && parsed.data.service !== "General Inquiry"
+          ? `Regarding: ${parsed.data.service}\n\n`
+          : "";
       // Also open WhatsApp with the composed message
       window.open(
         whatsappUrl(
-          `Hello Apexsky, my name is ${parsed.data.name}.\n\n${parsed.data.message}\n\nReach me at ${parsed.data.phone} / ${parsed.data.email}.`,
+          `Hello Apexsky, my name is ${parsed.data.name}.\n\n${serviceLine}${parsed.data.message}\n\nReach me at ${parsed.data.phone} / ${parsed.data.email}.`,
           whatsappNumber,
         ),
         "_blank",
@@ -63,6 +79,23 @@ export function ContactForm({ onSubmit, whatsappNumber }: ContactFormProps) {
         <Field label="Name" name="name" placeholder="e.g. Adaeze Okafor" />
         <Field label="Email Address" name="email" type="email" placeholder="you@email.com" />
         <Field label="Mobile Number" name="phone" type="tel" placeholder="+234 800 000 0000" />
+        <div className="grid gap-2">
+          <label htmlFor="service" className="text-xs font-medium text-muted-foreground">
+            What are you interested in?
+          </label>
+          <select
+            id="service"
+            name="service"
+            defaultValue={defaultService ?? "General Inquiry"}
+            className="h-11 rounded-xl border border-input bg-background px-4 text-sm outline-none transition focus:border-foreground"
+          >
+            {SERVICE_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="grid gap-2">
           <label htmlFor="message" className="text-xs font-medium text-muted-foreground">
             Message

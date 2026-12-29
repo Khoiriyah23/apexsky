@@ -35,12 +35,12 @@ export interface Property {
   listing_type: ListingType;
   status: PropertyStatus;
   price: number;
-  price_currency: string; // e.g. "NGN"
+  price_currency: string;
   price_period: PricePeriod | null;
   bedrooms: number | null;
   bathrooms: number | null;
-  land_size: number | null; // sqm
-  building_size: number | null; // sqm
+  land_size: number | null;
+  building_size: number | null;
   built_up_area: string | null;
   dimensions: string | null;
   carpet_area: string | null;
@@ -52,10 +52,10 @@ export interface Property {
   location_area: string;
   full_address: string;
   featured: boolean;
+  video_url: string | null;
   images: PropertyImage[];
   amenities: Amenity[];
 }
-
 export interface Inquiry {
   id: string;
   property_id: string;

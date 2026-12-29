@@ -18,18 +18,26 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PropertiesIndexRouteImport } from './routes/properties.index'
+import { Route as LogisticsIndexRouteImport } from './routes/logistics.index'
+import { Route as EquipmentSalesIndexRouteImport } from './routes/equipment-sales.index'
+import { Route as EquipmentRentalIndexRouteImport } from './routes/equipment-rental.index'
 import { Route as EngineeringIndexRouteImport } from './routes/engineering.index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as PropertiesSlugRouteImport } from './routes/properties.$slug'
+import { Route as LogisticsSlugRouteImport } from './routes/logistics.$slug'
+import { Route as EquipmentSalesSlugRouteImport } from './routes/equipment-sales.$slug'
+import { Route as EquipmentRentalSlugRouteImport } from './routes/equipment-rental.$slug'
 import { Route as EngineeringSlugRouteImport } from './routes/engineering.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-password'
 import { Route as AdminPropertiesRouteImport } from './routes/admin.properties'
 import { Route as AdminProfileRouteImport } from './routes/admin.profile'
+import { Route as AdminLogisticsRouteImport } from './routes/admin.logistics'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminInquiriesRouteImport } from './routes/admin.inquiries'
 import { Route as AdminForgotPasswordRouteImport } from './routes/admin.forgot-password'
+import { Route as AdminEquipmentRouteImport } from './routes/admin.equipment'
 import { Route as AdminEngineeringRouteImport } from './routes/admin.engineering'
 import { Route as AdminBlogRouteImport } from './routes/admin.blog'
 
@@ -78,6 +86,21 @@ const PropertiesIndexRoute = PropertiesIndexRouteImport.update({
   path: '/properties/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LogisticsIndexRoute = LogisticsIndexRouteImport.update({
+  id: '/logistics/',
+  path: '/logistics/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EquipmentSalesIndexRoute = EquipmentSalesIndexRouteImport.update({
+  id: '/equipment-sales/',
+  path: '/equipment-sales/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EquipmentRentalIndexRoute = EquipmentRentalIndexRouteImport.update({
+  id: '/equipment-rental/',
+  path: '/equipment-rental/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EngineeringIndexRoute = EngineeringIndexRouteImport.update({
   id: '/engineering/',
   path: '/engineering/',
@@ -96,6 +119,21 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const PropertiesSlugRoute = PropertiesSlugRouteImport.update({
   id: '/properties/$slug',
   path: '/properties/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LogisticsSlugRoute = LogisticsSlugRouteImport.update({
+  id: '/logistics/$slug',
+  path: '/logistics/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EquipmentSalesSlugRoute = EquipmentSalesSlugRouteImport.update({
+  id: '/equipment-sales/$slug',
+  path: '/equipment-sales/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EquipmentRentalSlugRoute = EquipmentRentalSlugRouteImport.update({
+  id: '/equipment-rental/$slug',
+  path: '/equipment-rental/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EngineeringSlugRoute = EngineeringSlugRouteImport.update({
@@ -123,6 +161,11 @@ const AdminProfileRoute = AdminProfileRouteImport.update({
   path: '/admin/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminLogisticsRoute = AdminLogisticsRouteImport.update({
+  id: '/admin/logistics',
+  path: '/admin/logistics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/admin/login',
   path: '/admin/login',
@@ -136,6 +179,11 @@ const AdminInquiriesRoute = AdminInquiriesRouteImport.update({
 const AdminForgotPasswordRoute = AdminForgotPasswordRouteImport.update({
   id: '/admin/forgot-password',
   path: '/admin/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminEquipmentRoute = AdminEquipmentRouteImport.update({
+  id: '/admin/equipment',
+  path: '/admin/equipment',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminEngineeringRoute = AdminEngineeringRouteImport.update({
@@ -160,18 +208,26 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/admin/blog': typeof AdminBlogRoute
   '/admin/engineering': typeof AdminEngineeringRoute
+  '/admin/equipment': typeof AdminEquipmentRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/logistics': typeof AdminLogisticsRoute
   '/admin/profile': typeof AdminProfileRoute
   '/admin/properties': typeof AdminPropertiesRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/engineering/$slug': typeof EngineeringSlugRoute
+  '/equipment-rental/$slug': typeof EquipmentRentalSlugRoute
+  '/equipment-sales/$slug': typeof EquipmentSalesSlugRoute
+  '/logistics/$slug': typeof LogisticsSlugRoute
   '/properties/$slug': typeof PropertiesSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/engineering/': typeof EngineeringIndexRoute
+  '/equipment-rental/': typeof EquipmentRentalIndexRoute
+  '/equipment-sales/': typeof EquipmentSalesIndexRoute
+  '/logistics/': typeof LogisticsIndexRoute
   '/properties/': typeof PropertiesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -185,18 +241,26 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/admin/blog': typeof AdminBlogRoute
   '/admin/engineering': typeof AdminEngineeringRoute
+  '/admin/equipment': typeof AdminEquipmentRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/logistics': typeof AdminLogisticsRoute
   '/admin/profile': typeof AdminProfileRoute
   '/admin/properties': typeof AdminPropertiesRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/engineering/$slug': typeof EngineeringSlugRoute
+  '/equipment-rental/$slug': typeof EquipmentRentalSlugRoute
+  '/equipment-sales/$slug': typeof EquipmentSalesSlugRoute
+  '/logistics/$slug': typeof LogisticsSlugRoute
   '/properties/$slug': typeof PropertiesSlugRoute
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
   '/engineering': typeof EngineeringIndexRoute
+  '/equipment-rental': typeof EquipmentRentalIndexRoute
+  '/equipment-sales': typeof EquipmentSalesIndexRoute
+  '/logistics': typeof LogisticsIndexRoute
   '/properties': typeof PropertiesIndexRoute
 }
 export interface FileRoutesById {
@@ -211,18 +275,26 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/admin/blog': typeof AdminBlogRoute
   '/admin/engineering': typeof AdminEngineeringRoute
+  '/admin/equipment': typeof AdminEquipmentRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/logistics': typeof AdminLogisticsRoute
   '/admin/profile': typeof AdminProfileRoute
   '/admin/properties': typeof AdminPropertiesRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/engineering/$slug': typeof EngineeringSlugRoute
+  '/equipment-rental/$slug': typeof EquipmentRentalSlugRoute
+  '/equipment-sales/$slug': typeof EquipmentSalesSlugRoute
+  '/logistics/$slug': typeof LogisticsSlugRoute
   '/properties/$slug': typeof PropertiesSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/engineering/': typeof EngineeringIndexRoute
+  '/equipment-rental/': typeof EquipmentRentalIndexRoute
+  '/equipment-sales/': typeof EquipmentSalesIndexRoute
+  '/logistics/': typeof LogisticsIndexRoute
   '/properties/': typeof PropertiesIndexRoute
 }
 export interface FileRouteTypes {
@@ -238,18 +310,26 @@ export interface FileRouteTypes {
     | '/terms'
     | '/admin/blog'
     | '/admin/engineering'
+    | '/admin/equipment'
     | '/admin/forgot-password'
     | '/admin/inquiries'
     | '/admin/login'
+    | '/admin/logistics'
     | '/admin/profile'
     | '/admin/properties'
     | '/admin/reset-password'
     | '/blog/$slug'
     | '/engineering/$slug'
+    | '/equipment-rental/$slug'
+    | '/equipment-sales/$slug'
+    | '/logistics/$slug'
     | '/properties/$slug'
     | '/admin/'
     | '/blog/'
     | '/engineering/'
+    | '/equipment-rental/'
+    | '/equipment-sales/'
+    | '/logistics/'
     | '/properties/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -263,18 +343,26 @@ export interface FileRouteTypes {
     | '/terms'
     | '/admin/blog'
     | '/admin/engineering'
+    | '/admin/equipment'
     | '/admin/forgot-password'
     | '/admin/inquiries'
     | '/admin/login'
+    | '/admin/logistics'
     | '/admin/profile'
     | '/admin/properties'
     | '/admin/reset-password'
     | '/blog/$slug'
     | '/engineering/$slug'
+    | '/equipment-rental/$slug'
+    | '/equipment-sales/$slug'
+    | '/logistics/$slug'
     | '/properties/$slug'
     | '/admin'
     | '/blog'
     | '/engineering'
+    | '/equipment-rental'
+    | '/equipment-sales'
+    | '/logistics'
     | '/properties'
   id:
     | '__root__'
@@ -288,18 +376,26 @@ export interface FileRouteTypes {
     | '/terms'
     | '/admin/blog'
     | '/admin/engineering'
+    | '/admin/equipment'
     | '/admin/forgot-password'
     | '/admin/inquiries'
     | '/admin/login'
+    | '/admin/logistics'
     | '/admin/profile'
     | '/admin/properties'
     | '/admin/reset-password'
     | '/blog/$slug'
     | '/engineering/$slug'
+    | '/equipment-rental/$slug'
+    | '/equipment-sales/$slug'
+    | '/logistics/$slug'
     | '/properties/$slug'
     | '/admin/'
     | '/blog/'
     | '/engineering/'
+    | '/equipment-rental/'
+    | '/equipment-sales/'
+    | '/logistics/'
     | '/properties/'
   fileRoutesById: FileRoutesById
 }
@@ -314,18 +410,26 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   AdminBlogRoute: typeof AdminBlogRoute
   AdminEngineeringRoute: typeof AdminEngineeringRoute
+  AdminEquipmentRoute: typeof AdminEquipmentRoute
   AdminForgotPasswordRoute: typeof AdminForgotPasswordRoute
   AdminInquiriesRoute: typeof AdminInquiriesRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  AdminLogisticsRoute: typeof AdminLogisticsRoute
   AdminProfileRoute: typeof AdminProfileRoute
   AdminPropertiesRoute: typeof AdminPropertiesRoute
   AdminResetPasswordRoute: typeof AdminResetPasswordRoute
   BlogSlugRoute: typeof BlogSlugRoute
   EngineeringSlugRoute: typeof EngineeringSlugRoute
+  EquipmentRentalSlugRoute: typeof EquipmentRentalSlugRoute
+  EquipmentSalesSlugRoute: typeof EquipmentSalesSlugRoute
+  LogisticsSlugRoute: typeof LogisticsSlugRoute
   PropertiesSlugRoute: typeof PropertiesSlugRoute
   AdminIndexRoute: typeof AdminIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   EngineeringIndexRoute: typeof EngineeringIndexRoute
+  EquipmentRentalIndexRoute: typeof EquipmentRentalIndexRoute
+  EquipmentSalesIndexRoute: typeof EquipmentSalesIndexRoute
+  LogisticsIndexRoute: typeof LogisticsIndexRoute
   PropertiesIndexRoute: typeof PropertiesIndexRoute
 }
 
@@ -394,6 +498,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PropertiesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/logistics/': {
+      id: '/logistics/'
+      path: '/logistics'
+      fullPath: '/logistics/'
+      preLoaderRoute: typeof LogisticsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/equipment-sales/': {
+      id: '/equipment-sales/'
+      path: '/equipment-sales'
+      fullPath: '/equipment-sales/'
+      preLoaderRoute: typeof EquipmentSalesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/equipment-rental/': {
+      id: '/equipment-rental/'
+      path: '/equipment-rental'
+      fullPath: '/equipment-rental/'
+      preLoaderRoute: typeof EquipmentRentalIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/engineering/': {
       id: '/engineering/'
       path: '/engineering'
@@ -420,6 +545,27 @@ declare module '@tanstack/react-router' {
       path: '/properties/$slug'
       fullPath: '/properties/$slug'
       preLoaderRoute: typeof PropertiesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/logistics/$slug': {
+      id: '/logistics/$slug'
+      path: '/logistics/$slug'
+      fullPath: '/logistics/$slug'
+      preLoaderRoute: typeof LogisticsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/equipment-sales/$slug': {
+      id: '/equipment-sales/$slug'
+      path: '/equipment-sales/$slug'
+      fullPath: '/equipment-sales/$slug'
+      preLoaderRoute: typeof EquipmentSalesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/equipment-rental/$slug': {
+      id: '/equipment-rental/$slug'
+      path: '/equipment-rental/$slug'
+      fullPath: '/equipment-rental/$slug'
+      preLoaderRoute: typeof EquipmentRentalSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/engineering/$slug': {
@@ -457,6 +603,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/logistics': {
+      id: '/admin/logistics'
+      path: '/admin/logistics'
+      fullPath: '/admin/logistics'
+      preLoaderRoute: typeof AdminLogisticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/login': {
       id: '/admin/login'
       path: '/admin/login'
@@ -476,6 +629,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/forgot-password'
       fullPath: '/admin/forgot-password'
       preLoaderRoute: typeof AdminForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/equipment': {
+      id: '/admin/equipment'
+      path: '/admin/equipment'
+      fullPath: '/admin/equipment'
+      preLoaderRoute: typeof AdminEquipmentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/engineering': {
@@ -506,18 +666,26 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   AdminBlogRoute: AdminBlogRoute,
   AdminEngineeringRoute: AdminEngineeringRoute,
+  AdminEquipmentRoute: AdminEquipmentRoute,
   AdminForgotPasswordRoute: AdminForgotPasswordRoute,
   AdminInquiriesRoute: AdminInquiriesRoute,
   AdminLoginRoute: AdminLoginRoute,
+  AdminLogisticsRoute: AdminLogisticsRoute,
   AdminProfileRoute: AdminProfileRoute,
   AdminPropertiesRoute: AdminPropertiesRoute,
   AdminResetPasswordRoute: AdminResetPasswordRoute,
   BlogSlugRoute: BlogSlugRoute,
   EngineeringSlugRoute: EngineeringSlugRoute,
+  EquipmentRentalSlugRoute: EquipmentRentalSlugRoute,
+  EquipmentSalesSlugRoute: EquipmentSalesSlugRoute,
+  LogisticsSlugRoute: LogisticsSlugRoute,
   PropertiesSlugRoute: PropertiesSlugRoute,
   AdminIndexRoute: AdminIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   EngineeringIndexRoute: EngineeringIndexRoute,
+  EquipmentRentalIndexRoute: EquipmentRentalIndexRoute,
+  EquipmentSalesIndexRoute: EquipmentSalesIndexRoute,
+  LogisticsIndexRoute: LogisticsIndexRoute,
   PropertiesIndexRoute: PropertiesIndexRoute,
 }
 export const routeTree = rootRouteImport

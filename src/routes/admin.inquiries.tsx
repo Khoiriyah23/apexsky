@@ -77,6 +77,13 @@ function InquiriesAdmin() {
                       <div className="text-xs text-muted-foreground">{i.phone}</div>
                     </td>
                     <td className="max-w-xs px-4 py-3 text-xs text-muted-foreground">
+                      {i.source === "contact_form" &&
+                        (i as any).service_requested &&
+                        (i as any).service_requested !== "General Inquiry" && (
+                          <div className="mb-1 font-medium text-foreground">
+                            {(i as any).service_requested}
+                          </div>
+                        )}
                       {i.source === "inspection" && (i as any).preferred_date && (
                         <div className="mb-1 font-medium text-foreground">
                           {new Date((i as any).preferred_date).toLocaleDateString(undefined, {
@@ -105,6 +112,51 @@ function InquiriesAdmin() {
                                 className="underline hover:text-brand"
                               >
                                 View brief
+                              </a>
+                            </>
+                          )}
+                        </div>
+                      )}
+                      {i.source === "equipment_quote" && (i as any).service_requested && (
+                        <div className="mb-1 font-medium text-foreground">
+                          {(i as any).service_requested} · {(i as any).project_location} ·{" "}
+                          {(i as any).timeline} ·{" "}
+                          {(i as any).operator_required ? "Operator required" : "No operator"}
+                          {(i as any).file_url && (
+                            <>
+                              {" "}
+                              ·{" "}
+                              <a
+                                href={(i as any).file_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="underline hover:text-brand"
+                              >
+                                View document
+                              </a>
+                            </>
+                          )}
+                        </div>
+                      )}
+                      {i.source === "logistics_quote" && (i as any).origin && (
+                        <div className="mb-1 font-medium text-foreground">
+                          {(i as any).service_requested ? `${(i as any).service_requested} · ` : ""}
+                          {(i as any).origin} → {(i as any).destination} ·{" "}
+                          {(i as any).cargo_weight}
+                          {(i as any).cargo_dimensions ? ` (${(i as any).cargo_dimensions})` : ""}
+                          {" · "}
+                          {(i as any).timeline}
+                          {(i as any).file_url && (
+                            <>
+                              {" "}
+                              ·{" "}
+                              <a
+                                href={(i as any).file_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="underline hover:text-brand"
+                              >
+                                View document
                               </a>
                             </>
                           )}

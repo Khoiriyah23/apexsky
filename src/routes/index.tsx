@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Hero } from "@/components/sections/Hero";
+import { DivisionsGrid } from "@/components/sections/DivisionsGrid";
+import { CompanyVideoSection } from "@/components/sections/CompanyVideoSection";
 import { FeaturedProperties } from "@/components/sections/FeaturedProperties";
 import { BenefitsSection } from "@/components/sections/Benefits";
 import { TestimonialsSection } from "@/components/sections/Testimonials";
@@ -14,6 +16,8 @@ function Index() {
   return (
     <>
       <Hero />
+      <DivisionsGrid />
+      <CompanyVideoSection />
       <FeaturedProperties />
       <BenefitsSection />
       <TestimonialsSection />

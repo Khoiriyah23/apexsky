@@ -1,30 +1,30 @@
-import { ShieldCheck, Globe2, Building2, Handshake } from "lucide-react";
+import { ShieldCheck, Globe2, MapPinned, Handshake } from "lucide-react";
 import { Reveal, RevealStagger, RevealItem } from "@/components/motion/Reveal";
 
 const BENEFITS = [
   {
     icon: ShieldCheck,
-    title: "Verified titles",
-    body: "Every listing is pre-screened — C of O, Governor's Consent, Deed of Assignment.",
+    title: "Verified & compliant",
+    body: "From property titles to equipment documentation, every engagement is handled with full diligence and compliance.",
   },
   {
     icon: Globe2,
     title: "Diaspora-friendly",
-    body: "Virtual tours, remote signing, lawyer coordination for buyers abroad.",
+    body: "Virtual consultations, remote signing, and coordination for clients across Nigeria and abroad.",
   },
   {
-    icon: Building2,
+    icon: MapPinned,
     title: "Statewide reach",
-    body: "Active in Lagos, Abuja, Port Harcourt, Ibadan, Enugu and beyond on request.",
+    body: "Active in Lagos, Abuja, Port Harcourt, Ibadan, Enugu and beyond — across every division.",
   },
   {
     icon: Handshake,
     title: "One point of contact",
-    body: "One dedicated team from first enquiry to keys — no juggling agents.",
+    body: "One dedicated team from first enquiry to delivery — whichever division you need.",
   },
 ];
 
-export function BenefitsSection({ heading = "Why choose Apexsky" }: { heading?: string }) {
+export function BenefitsSection({ heading = "The Apexsky Advantage" }: { heading?: string }) {
   return (
     <section className="border-y border-border bg-secondary/40 py-20 md:py-28">
       <div className="container-page">
@@ -32,8 +32,8 @@ export function BenefitsSection({ heading = "Why choose Apexsky" }: { heading?: 
           <p className="text-sm font-medium text-brand uppercase tracking-widest">Benefits</p>
           <h2 className="mt-3 font-display text-3xl font-semibold md:text-4xl">{heading}</h2>
           <p className="mt-4 text-base text-muted-foreground">
-            A single, senior team handling residential, commercial, and land — for local clients
-            and Nigerians abroad.
+            A single, senior team handling real estate, engineering, logistics, and equipment —
+            for local clients and Nigerians abroad.
           </p>
         </Reveal>
         <RevealStagger className="grid gap-8 md:grid-cols-4">

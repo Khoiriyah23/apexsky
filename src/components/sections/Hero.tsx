@@ -2,17 +2,20 @@ import { ArrowUpRight, Search } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useNavigate } from "@tanstack/react-router";
 import heroImg from "@/assets/hero-home.jpg";
+import { whatsappUrl } from "@/lib/whatsapp";
+import { useCompanyProfile } from "@/hooks/useCompanyProfile";
 
 export function Hero() {
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 600], [0, 80]);
+  const { data: profile } = useCompanyProfile();
 
   return (
     <section className="surface-ink relative isolate overflow-hidden">
       <motion.img
         src={heroImg}
-        alt="Modern Nigerian home at dusk"
+        alt="Apexsky Nigeria — integrated business solutions"
         width={1920}
         height={1280}
         style={reduce ? undefined : { y, scale: 1.08 }}
@@ -32,20 +35,45 @@ export function Hero() {
             Nigeria · Statewide
           </p>
           <h1 className="mt-5 font-display text-4xl leading-[1.02] font-semibold text-ink-foreground md:text-6xl lg:text-7xl">
-            Find the property that <em className="font-light italic text-brand">fits your life</em> —
-            anywhere in Nigeria.
+            One Partner, <em className="font-light italic text-brand">Infinite Solutions</em>.
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-base text-ink-foreground/70 md:text-lg">
-            Apexsky helps local and diaspora clients buy, rent, and manage residential, commercial,
-            and land properties across every state — through a single, senior point of contact.
+            Apexsky is your integrated partner for Real Estate, Engineering, Logistics, and
+            Equipment across Nigeria — handled through a single, senior point of contact from
+            first enquiry to delivery.
           </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="#divisions"
+              className="tap inline-flex items-center gap-2 rounded-full bg-ink-foreground px-6 py-3 text-sm font-medium text-ink hover:opacity-90"
+            >
+              Explore Our Divisions
+              <ArrowUpRight className="size-4" />
+            </a>
+            <a
+              href={whatsappUrl(
+                "Hello Apexsky, I'd like to find out more about your services.",
+                profile?.whatsapp_number ?? undefined,
+              )}
+              target="_blank"
+              rel="noreferrer"
+              className="tap inline-flex items-center gap-2 rounded-full border border-ink-foreground/30 px-6 py-3 text-sm font-medium text-ink-foreground hover:bg-ink-foreground/10"
+            >
+              Chat on WhatsApp
+            </a>
+          </div>
         </motion.div>
 
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 24 }}
           animate={reduce ? undefined : { opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-12 md:mt-16"
         >
+          <p className="text-center text-sm font-medium text-ink-foreground/70">
+            Looking to buy, rent, or invest in property?
+          </p>
           <SearchBar />
         </motion.div>
       </div>
@@ -77,7 +105,7 @@ function SearchBar() {
 
   return (
     <form
-      className="mx-auto mt-10 grid max-w-5xl gap-2 rounded-2xl bg-card p-2 text-card-foreground shadow-2xl md:mt-14 md:grid-cols-[1.1fr_1fr_1.2fr_1.2fr_auto] md:gap-0 md:rounded-full md:p-2"
+      className="mx-auto mt-4 grid max-w-5xl gap-2 rounded-2xl bg-card p-2 text-card-foreground shadow-2xl md:grid-cols-[1.1fr_1fr_1.2fr_1.2fr_auto] md:gap-0 md:rounded-full md:p-2"
       onSubmit={handleSubmit}
     >
       <SelectField label="Category" name="category">
